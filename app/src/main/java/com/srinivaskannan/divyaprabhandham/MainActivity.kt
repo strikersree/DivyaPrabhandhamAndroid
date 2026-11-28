@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                         appState.seedOrSyncBuiltInCollection(
                             id = com.srinivaskannan.divyaprabhandham.prefs.BuiltInCollections.PODHU_THANIYANGAL_ID,
                             name = appState.ui(com.srinivaskannan.divyaprabhandham.data.Ui.PODHU_THANIYANGAL_NAME),
-                            seedKeys = com.srinivaskannan.divyaprabhandham.prefs.BuiltInCollections.podhuThaniyangalKeys,
+                            seedKeys = com.srinivaskannan.divyaprabhandham.prefs.BuiltInCollections.podhuThaniyangalKeys(startup.repository),
                         )
                         appState.seedOrSyncBuiltInCollection(
                             id = com.srinivaskannan.divyaprabhandham.prefs.BuiltInCollections.NITHYANUSANTHANAM_ID,

@@ -1,5 +1,8 @@
 package com.srinivaskannan.divyaprabhandham.prefs
 
+import com.srinivaskannan.divyaprabhandham.data.Division
+import com.srinivaskannan.divyaprabhandham.data.PrabandhamRepository
+
 /**
  * The app's permanent, undeletable collections (the Saththumurai recitations, Podhu
  * Thaniyangal, Nithyanusanthanam and Kovil Thiruvaaymozhi)
@@ -44,6 +47,29 @@ object BuiltInCollections {
         "d6w1s1#5", // shared -- Aalavandhar
         "d6w1s1#6", // shared -- Parasarabattar
     )
+
+    /**
+     * The collection in full: the five above, then every work's own
+     * thaniyans from the four thousands. Those are copied into d6, each
+     * work's set as a d6 work of its own (d6w2 on, titled as the set is, so
+     * the reader shows whose thaniyans follow), so that in Anadhyayana
+     * Kaalam, when only thaniyans are recited, they can be read straight
+     * through without opening the works themselves. Read from the corpus rather than listed
+     * here, so a thaniyan added to the data reaches the collection with it.
+     */
+    fun podhuThaniyangalKeys(repository: PrabandhamRepository): List<String> {
+        val d6 = Division.byId("d6") ?: return podhuThaniyangalKeys
+        val copies = repository.works(d6).orEmpty()
+            .filter { it.id != "d6w1" }
+            .flatMap { work ->
+                work.sections.flatMap { section ->
+                    section.stanzas(ScriptChoice.TAMIL)
+                        .filter { !it.isHeading && !it.isDescription && !it.isSalutation && !it.isAdivaravu }
+                        .map { section.key(it) }
+                }
+            }
+        return podhuThaniyangalKeys + copies
+    }
 
     /**
      * All 89 entries, in recitation order as given — not re-sorted
