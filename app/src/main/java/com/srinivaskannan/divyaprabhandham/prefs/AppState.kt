@@ -127,8 +127,20 @@ class AppState private constructor(
 
     // MARK: - Appearance
 
+    /**
+     * The reader theme last picked by hand. Only used while
+     * [readerThemeIsManual]; otherwise Appearance and the time of day decide
+     * -- see `currentReaderTheme`.
+     */
     var theme: ReaderThemeChoice by mutableStateOf(snapshot.theme)
         internal set
+
+    /**
+     * True once someone picks a reader theme by hand; cleared by the reader's
+     * Auto option and whenever Appearance changes. Device-local, like iOS.
+     */
+    var readerThemeIsManual: Boolean by mutableStateOf(snapshot.readerThemeManual)
+        private set
 
     var fontSize: Float by mutableStateOf(snapshot.fontSize)
         internal set
@@ -236,7 +248,9 @@ class AppState private constructor(
      */
     val forcedDarkMode: Boolean?
         get() = when (appearance) {
-            AppearanceChoice.AUTO -> theme.isDark
+            // An automatic reader is Night exactly when the system is dark,
+            // so following the system matches it.
+            AppearanceChoice.AUTO -> if (readerThemeIsManual) theme.isDark else null
             AppearanceChoice.LIGHT -> false
             AppearanceChoice.DARK -> true
             AppearanceChoice.HIGH_CONTRAST -> null
@@ -531,6 +545,15 @@ class AppState private constructor(
     fun updateTheme(value: ReaderThemeChoice) {
         theme = value
         commit { it[Keys.THEME] = value.key }
+        setReaderThemeManual(true)
+    }
+
+    /** Hands the reader back to Appearance and the time of day. */
+    fun useAutomaticReaderTheme() = setReaderThemeManual(false)
+
+    private fun setReaderThemeManual(value: Boolean) {
+        readerThemeIsManual = value
+        persist { it[Keys.READER_THEME_MANUAL] = value }
     }
 
     fun updateFontSize(value: Float) {
@@ -544,6 +567,7 @@ class AppState private constructor(
     }
 
     fun updateAppearance(value: AppearanceChoice) {
+        if (value != appearance) setReaderThemeManual(false)
         appearance = value
         commit { it[Keys.APPEARANCE] = value.key }
     }
@@ -720,6 +744,7 @@ class AppState private constructor(
         val collections: List<UserCollection>,
         val visitedDesams: Map<String, Int>,
         val theme: ReaderThemeChoice,
+        val readerThemeManual: Boolean = false,
         val fontSize: Float,
         val accent: AccentChoice,
         val appearance: AppearanceChoice,
@@ -753,6 +778,7 @@ class AppState private constructor(
         val PINNED = stringPreferencesKey("dp.pinnedWorks")
         val COLLECTIONS = stringPreferencesKey("dp.collections")
         val THEME = stringPreferencesKey("dp.theme")
+        val READER_THEME_MANUAL = booleanPreferencesKey("dp.readerThemeManual")
         val FONT_SIZE = doublePreferencesKey("dp.fontSize")
         val ACCENT = stringPreferencesKey("dp.accent")
         val APPEARANCE = stringPreferencesKey("dp.appearance")
@@ -842,6 +868,9 @@ class AppState private constructor(
                 } ?: emptyList(),
                 visitedDesams = decodeVisited(prefs[Keys.VISITED]),
                 theme = ReaderThemeChoice.from(prefs[Keys.THEME]),
+                // Before Auto existed every stored theme was a hand pick;
+                // keep those as they are.
+                readerThemeManual = prefs[Keys.READER_THEME_MANUAL] ?: (prefs[Keys.THEME] != null),
                 fontSize = if (storedFontSize >= MIN_FONT_SIZE) storedFontSize else DEFAULT_FONT_SIZE,
                 accent = AccentChoice.from(prefs[Keys.ACCENT]),
                 appearance = AppearanceChoice.from(prefs[Keys.APPEARANCE]),
@@ -875,6 +904,11 @@ class AppState private constructor(
                 launchCount = prefs[Keys.LAUNCH_COUNT] ?: 0,
                 changedAt = prefs[Keys.CHANGED_AT] ?: 0L,
             )
+            // Settle the reader-theme fallback once, so a theme written
+            // later (e.g. by a sync) is never mistaken for a hand pick.
+            if (prefs[Keys.READER_THEME_MANUAL] == null) {
+                store.edit { it[Keys.READER_THEME_MANUAL] = snapshot.readerThemeManual }
+            }
             return AppState(store, scope, snapshot)
         }
     }

@@ -37,6 +37,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LightMode
@@ -391,11 +393,30 @@ fun ReaderScreen(
                                     expanded = themeMenuOpen,
                                     onDismissRequest = { themeMenuOpen = false },
                                 ) {
+                                    // Auto follows Appearance and the time of
+                                    // day; the tick marks the active choice.
+                                    val selectedCheck: @Composable (Boolean) -> Unit = { on ->
+                                        if (on) Icon(Icons.Filled.Check, contentDescription = null)
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(appState.ui(Ui.THEME_AUTO)) },
+                                        leadingIcon = {
+                                            Icon(Icons.Filled.BrightnessMedium, contentDescription = null)
+                                        },
+                                        trailingIcon = { selectedCheck(!appState.readerThemeIsManual) },
+                                        onClick = {
+                                            appState.useAutomaticReaderTheme()
+                                            themeMenuOpen = false
+                                        },
+                                    )
                                     ReaderThemeChoice.pickable.forEach { option ->
                                         DropdownMenuItem(
                                             text = { Text(themeLabel(appState, option)) },
                                             leadingIcon = {
                                                 Icon(themeIcon(option), contentDescription = null)
+                                            },
+                                            trailingIcon = {
+                                                selectedCheck(appState.readerThemeIsManual && appState.theme == option)
                                             },
                                             onClick = {
                                                 appState.updateTheme(option)

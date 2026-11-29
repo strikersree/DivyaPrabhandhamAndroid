@@ -1,6 +1,9 @@
 package com.srinivaskannan.divyaprabhandham.ui.theme
 
 import android.os.Build
+import java.time.Duration
+import java.time.LocalTime
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -11,11 +14,17 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.srinivaskannan.divyaprabhandham.data.PrabandhamRepository
 import com.srinivaskannan.divyaprabhandham.prefs.AccentChoice
 import com.srinivaskannan.divyaprabhandham.prefs.AppearanceChoice
@@ -185,15 +194,12 @@ fun DivyaPrabhandhamTheme(
  * Two global appearances override the reader's own theme. High Contrast fixes
  * the palette to match the system light/dark scheme. A forced Dark appearance
  * renders Night, because a light reading page inside an app the person has
- * told to be dark is the same mismatch the rest of the chrome already avoids
- * -- light cards floating on a night-black page. Either way the choice is
- * only overridden, never overwritten: it is kept untouched in storage and
- * comes back the moment the appearance returns to Auto or Light.
+ * told to be dark is the same mismatch the rest of the chrome already avoids.
+ * Either way a hand-picked theme is only overridden, never overwritten.
  *
- * Auto is deliberately left alone. Following the system into dark is not the
- * same as asking for a dark app, and the reader theme is meant to be
- * independent there -- reading in Night under a Light system is the case that
- * decoupling exists for.
+ * Otherwise a hand-picked theme wins until Auto is chosen again in the reader
+ * or Appearance changes. Automatic, as on iOS: Night while the system is dark
+ * under Auto appearance, else Light from 6AM to 3PM and Sepia from 3PM to 6AM.
  */
 @Composable
 fun currentReaderTheme(appState: AppState): ReaderThemeChoice {
@@ -203,7 +209,33 @@ fun currentReaderTheme(appState: AppState): ReaderThemeChoice {
         return if (dark) ReaderThemeChoice.CONTRAST_DARK else ReaderThemeChoice.CONTRAST_LIGHT
     }
     if (appState.appearance == AppearanceChoice.DARK) return ReaderThemeChoice.NIGHT
-    return appState.theme
+    if (appState.readerThemeIsManual) return appState.theme
+    if (appState.appearance == AppearanceChoice.AUTO && systemDark) return ReaderThemeChoice.NIGHT
+    return if (rememberReaderThemeHour() in 6 until 15) ReaderThemeChoice.LIGHT else ReaderThemeChoice.SEPIA
+}
+
+/**
+ * The current hour, re-read on every resume and at each 6AM / 3PM boundary,
+ * so an open reader turns over from Light to Sepia on schedule. Restarting on
+ * resume matters: coroutine delays do not advance while the device sleeps.
+ */
+@Composable
+private fun rememberReaderThemeHour(): Int {
+    val hour = remember { mutableIntStateOf(LocalTime.now().hour) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                val now = LocalTime.now()
+                hour.intValue = now.hour
+                val next = if (now.hour in 6 until 15) LocalTime.of(15, 0) else LocalTime.of(6, 0)
+                var wait = Duration.between(now, next)
+                if (wait.isNegative || wait.isZero) wait = wait.plusDays(1)
+                delay(wait.toMillis() + 1_000)
+            }
+        }
+    }
+    return hour.intValue
 }
 
 /**
