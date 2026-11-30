@@ -346,7 +346,11 @@
           { "section": "b4w1s100", "track": 9, "start": 1821 },
           { "section": "b4w1s101", "track": 9, "start": 2018 }
       ] },
-    "b4w2": { "album": "B00DHGE2RQ", "track": "B00DHGE6MM" },
+    "b4w2": { "album": "B00DHGE2RQ", "track": "B00DHGE6MM",
+      "decades": [
+          { "section": "b4w2s1", "track": 0, "start": 5 },
+          { "section": "b4w2s2", "track": 0, "start": 55 }
+      ] },
     "b3w1": { "album": "B00DHGE2RQ", "track": "B00DHGE35W",
       "decades": [
           { "section": "b3w1s1", "track": 0, "start": 4 },
