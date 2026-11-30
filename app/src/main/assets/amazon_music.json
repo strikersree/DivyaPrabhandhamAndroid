@@ -347,16 +347,56 @@
           { "section": "b4w1s101", "track": 9, "start": 2018 }
       ] },
     "b4w2": { "album": "B00DHGE2RQ", "track": "B00DHGE6MM" },
-    "b3w1": { "album": "B00DHGE2RQ", "track": "B00DHGE35W" },
-    "b3w2": { "album": "B00DHGE2RQ", "track": "B00DHGE3HA" },
-    "b3w3": { "album": "B00DHGE2RQ", "track": "B00DHGE3RU" },
-    "b3w4": { "album": "B00DHGE2RQ", "track": "B00DHGE41K" },
-    "b3w5": { "album": "B00DHGE2RQ", "track": "B00DHGE4B0" },
-    "b3w6": { "album": "B00DHGE2RQ", "track": "B00DHGE4MO" },
-    "b3w7": { "album": "B00DHGE2RQ", "track": "B00DHGE51O" },
-    "b3w8": { "album": "B00DHGE2RQ", "track": "B00DHGE5GO" },
-    "b3w9": { "album": "B00DHGE2RQ", "track": "B00DHGE5UA" },
-    "b3w10": { "album": "B00DHGE2RQ", "track": "B00DHGE6C2" },
+    "b3w1": { "album": "B00DHGE2RQ", "track": "B00DHGE35W",
+      "decades": [
+          { "section": "b3w1s1", "track": 0, "start": 4 },
+          { "section": "b3w1s2", "track": 0, "start": 21 }
+      ] },
+    "b3w2": { "album": "B00DHGE2RQ", "track": "B00DHGE3HA",
+      "decades": [
+          { "section": "b3w2s1", "track": 0, "start": 4 },
+          { "section": "b3w2s2", "track": 0, "start": 20 }
+      ] },
+    "b3w3": { "album": "B00DHGE2RQ", "track": "B00DHGE3RU",
+      "decades": [
+          { "section": "b3w3s1", "track": 0, "start": 5 },
+          { "section": "b3w3s2", "track": 0, "start": 20 }
+      ] },
+    "b3w4": { "album": "B00DHGE2RQ", "track": "B00DHGE41K",
+      "decades": [
+          { "section": "b3w4s1", "track": 0, "start": 4 },
+          { "section": "b3w4s2", "track": 0, "start": 20 }
+      ] },
+    "b3w5": { "album": "B00DHGE2RQ", "track": "B00DHGE4B0",
+      "decades": [
+          { "section": "b3w5s1", "track": 0, "start": 4 },
+          { "section": "b3w5s2", "track": 0, "start": 24 }
+      ] },
+    "b3w6": { "album": "B00DHGE2RQ", "track": "B00DHGE4MO",
+      "decades": [
+          { "section": "b3w6s1", "track": 0, "start": 4 },
+          { "section": "b3w6s2", "track": 0, "start": 26 }
+      ] },
+    "b3w7": { "album": "B00DHGE2RQ", "track": "B00DHGE51O",
+      "decades": [
+          { "section": "b3w7s1", "track": 0, "start": 4 },
+          { "section": "b3w7s2", "track": 0, "start": 19 }
+      ] },
+    "b3w8": { "album": "B00DHGE2RQ", "track": "B00DHGE5GO",
+      "decades": [
+          { "section": "b3w8s1", "track": 0, "start": 6 },
+          { "section": "b3w8s2", "track": 0, "start": 23 }
+      ] },
+    "b3w9": { "album": "B00DHGE2RQ", "track": "B00DHGE5UA",
+      "decades": [
+          { "section": "b3w9s1", "track": 0, "start": 4 },
+          { "section": "b3w9s2", "track": 0, "start": 22 }
+      ] },
+    "b3w10": { "album": "B00DHGE2RQ", "track": "B00DHGE6C2",
+      "decades": [
+          { "section": "b3w10s1", "track": 0, "start": 6 },
+          { "section": "b3w10s2", "track": 0, "start": 24 }
+      ] },
     "b5w1": { "album": "B0766455DJ", "track": "B07667HFH5" },
     "b5w2": { "album": "B0766455DJ", "track": "B07665ZGRG" },
     "b5w3": { "album": "B0766455DJ", "track": "B07666DXCH" },
