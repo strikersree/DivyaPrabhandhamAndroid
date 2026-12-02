@@ -156,10 +156,24 @@ object StanzaParser {
         if (first != null && first.number == null && !first.isHeading) {
             val cleaned = section.content.replace(ZWNJ.toString(), "").trim()
             val firstLine = cleaned.split("\n").firstOrNull().orEmpty()
-            val isDecadeRef = firstLine.contains("திருமொழி") && firstLine.any { it.isDigit() }
+            // "திருவாய்மொழி 1-1" doesn't contain "திருமொழி", so it is named on
+            // its own; missed, every Thiruvaimozhi decade's heading read as a
+            // pasuram card and took a turn in the recitation highlight.
+            val isDecadeRef = (firstLine.contains("திருமொழி") || firstLine.contains("திருவாய்மொழி")) &&
+                firstLine.any { it.isDigit() }
             val isThemeNote =
                 cleaned.startsWith("(") && cleaned.endsWith(")") && cleaned.length < 80
-            if (isDecadeRef || isThemeNote) {
+            // A work's thaniyan section opens with its own title ("மூன்றாம்
+            // திருவந்தாதி தனியன்"), and some works with a one-line bracketed
+            // note (திருமாலை's "(திருவரங்கத்து எம்பெருமான் விஷயம்)"). Neither
+            // is recited; read as a verse, each took a turn in the recitation
+            // highlight. In every such section the line is followed straight
+            // away by the attribution or the first pasuram.
+            val lead = firstLine.trim()
+            val isThaniyanTitle = lead.length < 60 && !lead.contains('*') &&
+                (lead.endsWith("தனியன்") || lead.endsWith("தனியன்கள்"))
+            val isNoteLine = lead.startsWith("(") && lead.endsWith(")") && !lead.contains('*')
+            if (isDecadeRef || isThemeNote || isThaniyanTitle || isNoteLine) {
                 blocks[0] = first.copy(isDescription = true)
             }
         }
