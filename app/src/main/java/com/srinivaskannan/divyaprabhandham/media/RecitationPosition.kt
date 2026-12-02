@@ -32,8 +32,9 @@ data class RecitationPosition(
 /** The one [RecitationPosition], provided by the navigation shell. */
 val LocalRecitationPosition = compositionLocalOf<RecitationPosition?> { null }
 
-/** Milliseconds from the start of the track. */
-val DecadeMark.startMs: Long get() = (start * 1000).toLong()
+/** Milliseconds into the track where the section is played from and named
+ *  as the one being heard (its highlight runs from [DecadeMark.start]). */
+val DecadeMark.startMs: Long get() = playStartMs
 
 /**
  * Follows Amazon Music's position through [track]'s timed decades. Looks
@@ -103,7 +104,7 @@ fun AmazonRemote.skipDecade(
 ): Boolean {
     val n = now ?: return false
     if (!n.canSeek) return false
-    val (_, _, marks) = timed(this, repository, track) ?: return false
+    val (work, _, marks) = timed(this, repository, track) ?: return false
     val position = n.livePositionMs()
     if (forward) {
         val next = marks.firstOrNull { it.startMs > position + 500 } ?: return false
@@ -124,7 +125,7 @@ fun AmazonRemote.skipDecade(
     }
     // Before the first decade there is often an opening of its own (a track
     // whose thaniyan starts a few seconds in): go back to that.
-    if (marks.first().startMs >= 1000 && position > 3000) {
+    if (marks.first().startMs >= 1000 && position > 3000 && !work.skipsOpening) {
         seekTo(0)
         return true
     }

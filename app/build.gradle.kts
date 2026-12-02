@@ -13,7 +13,7 @@ android {
         applicationId = "com.srinivaskannan.divyaprabhandham"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
+        versionCode = 21
         versionName = "2"
         vectorDrawables { useSupportLibrary = true }
     }

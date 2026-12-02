@@ -330,6 +330,10 @@ data class AmazonWork(
     /** Where each decade (or thaniyan section) starts in the recording,
      *  timed by hand. Empty for a work not timed yet. */
     val decades: List<DecadeMark> = emptyList(),
+    /** Whether playing the work, or one of its paththus, from the top skips
+     *  what comes before the track's first decade -- thaniyans the app now
+     *  keeps in Podhu Thaniyangal, so they aren't heard twice over. */
+    val skipsOpening: Boolean = false,
     /** Where in the track to start, for a request built by [decade]. Never
      *  in the catalogue itself. */
     @kotlinx.serialization.Transient val startMs: Long = 0,
@@ -338,8 +342,13 @@ data class AmazonWork(
      *  work has no track for it. */
     fun paththu(index: Int): AmazonWork? {
         val asin = tracks.getOrNull(index)?.takeIf { it.isNotBlank() } ?: return null
-        return AmazonWork(album = album, track = asin)
+        return AmazonWork(album = album, track = asin, startMs = openingMs(index))
     }
+
+    /** Where playing track [index] from the top begins: its first decade when
+     *  the opening is skipped, else the very start. */
+    fun openingMs(index: Int): Long =
+        if (skipsOpening) marks(onTrack = index).firstOrNull()?.playStartMs ?: 0 else 0
 
     /** The track ASIN at [index] in this work's recording: a paththu's track,
      *  or the work's one track. */
@@ -358,7 +367,7 @@ data class AmazonWork(
     fun decade(sectionId: String): AmazonWork? {
         val mark = mark(sectionId) ?: return null
         val asin = trackAt(mark.track) ?: return null
-        return AmazonWork(album = album, track = asin, startMs = (mark.start * 1000).toLong())
+        return AmazonWork(album = album, track = asin, startMs = mark.playStartMs)
     }
 }
 
@@ -372,15 +381,24 @@ data class DecadeMark(
     val section: String,
     /** Index into the work's tracks (0 for a one-track work). */
     val track: Int,
-    /** Seconds from the start of the track. */
+    /** Seconds from the start of the track to the first pasuram, where the
+     *  recitation highlight begins. */
     val start: Double,
+    /** Where playing the section begins, when that is a little before
+     *  [start]: a breath before the first word, or the paththu's announcement
+     *  at the head of its track. Null plays from [start]. */
+    val playFrom: Double? = null,
     /**
      * The pasuram numbers in the order they are recited, for the rare section
      * whose recitation doesn't simply run through its pasurams. Null
      * everywhere else, where a pasuram marked `*` is said twice in a row.
      */
     val order: List<Int>? = null,
-)
+) {
+    /** Milliseconds into the track where playing this section begins, and
+     *  from where it is named as the one being heard. */
+    val playStartMs: Long get() = ((playFrom ?: start) * 1000).toLong()
+}
 
 /**
  * Names of the paththus (பத்து) a long work is divided into, for the browser's

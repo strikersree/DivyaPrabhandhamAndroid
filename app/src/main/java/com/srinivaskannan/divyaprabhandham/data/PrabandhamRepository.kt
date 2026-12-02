@@ -158,7 +158,7 @@ class PrabandhamRepository private constructor(
     fun amazonStart(target: AmazonWork): AmazonStart? {
         val album = amazon.albums[target.album] ?: return null
         val track = target.track ?: target.tracks.firstOrNull()
-        return if (track != null && track in album.tracks) AmazonStart(album, track, target.startMs) else null
+        return if (track != null && track in album.tracks) AmazonStart(album, track, target.startMs.takeIf { it > 0 } ?: target.openingMs(0)) else null
     }
 
     /** The work, and paththu, that Amazon Music track [asin] recites. */
