@@ -65,6 +65,8 @@ import kotlinx.coroutines.withContext
 fun DesamsScreen(
     onOpenDesam: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Set when pushed from Home (the Calendar holds the old tab). */
+    onBack: (() -> Unit)? = null,
 ) {
     val appState = LocalAppState.current
     val repository = LocalRepository.current
@@ -137,7 +139,12 @@ fun DesamsScreen(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(appState.ui(Ui.DIVYA_DESAMS)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(appState.ui(Ui.DIVYA_DESAMS)) },
+                navigationIcon = { if (onBack != null) com.srinivaskannan.divyaprabhandham.ui.components.BackButton(onBack) },
+            )
+        },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             OutlinedTextField(

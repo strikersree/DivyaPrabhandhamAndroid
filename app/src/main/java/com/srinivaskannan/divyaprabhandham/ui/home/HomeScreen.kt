@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -75,10 +76,16 @@ fun HomeScreen(
     onOpenSection: (sectionId: String, stanzaKey: String?) -> Unit,
     onOpenFavourites: () -> Unit,
     onOpenCollection: (String) -> Unit,
+    onOpenDesams: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val appState = LocalAppState.current
     val repository = LocalRepository.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // For the Anadhyayana Kaalam banner: decoded off the main thread, once.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.srinivaskannan.divyaprabhandham.data.CalendarStore.load(context)
+    }
     val margazhiDay = repository.margazhiDayToday()
     var showAdFreeOffer by remember { mutableStateOf(false) }
 
@@ -91,6 +98,15 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
+        // Only while Anadhyayana Kaalam is on (KAN-16); nothing the rest of
+        // the year.
+        item(key = "anadhyayana") {
+            AnadhyayanaBanner(
+                onOpen = onOpenCollection,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            )
+        }
+
         item(key = "divisions") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -116,9 +132,21 @@ fun HomeScreen(
             }
         }
 
-        // The pilgrimage card lives on the Divya Desams tab, with the temples.
         item(key = "readingStats") {
             ReadingStatsCard(modifier = Modifier.padding(horizontal = 16.dp))
+        }
+
+        // The way in to the temples while the Calendar holds their old tab;
+        // KAN-57 adds the move-to-their-own-app banner. The pilgrimage card
+        // lives on the Divya Desams screen, with the temples.
+        item(key = "divyaDesams") {
+            ListRow(
+                title = appState.ui(Ui.DIVYA_DESAMS),
+                subtitle = "${appState.visitedCount} / ${com.srinivaskannan.divyaprabhandham.data.Pilgrimage.levels.last().threshold}",
+                leading = Icons.Filled.AccountBalance,
+                leadingTint = MaterialTheme.colorScheme.primary,
+                onClick = onOpenDesams,
+            )
         }
 
         // Below the tomes and the reading stats, past the primary content

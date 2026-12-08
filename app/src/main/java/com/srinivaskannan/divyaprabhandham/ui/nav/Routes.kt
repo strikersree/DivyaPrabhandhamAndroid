@@ -2,12 +2,12 @@ package com.srinivaskannan.divyaprabhandham.ui.nav
 
 import android.net.Uri
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
@@ -28,6 +28,8 @@ import com.srinivaskannan.divyaprabhandham.data.Ui
 object Routes {
     const val HOME = "home"
     const val DESAMS = "desams"
+    const val CALENDAR = "calendar"
+    const val CALENDAR_SUBSCRIBE = "calendar/subscribe"
     const val COLLECTIONS = "collections"
     const val FAVOURITES = "favourites"
     const val SEARCH = "search"
@@ -69,7 +71,10 @@ enum class TopLevel(
     val icon: ImageVector,
 ) {
     HOME(Routes.HOME, Ui.HOME, Icons.Filled.Home, Icons.Outlined.Home),
-    DESAMS(Routes.DESAMS, Ui.DIVYA_DESAMS_TAB, Icons.Filled.AccountBalance, Icons.Outlined.AccountBalance),
+    // The Calendar took the Divya Desams tab's place (KAN-55/61), so the bar
+    // stays at five. Divya Desams are reached from a Home card until they
+    // move to their own app (KAN-57).
+    CALENDAR(Routes.CALENDAR, Ui.CALENDAR, Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
     COLLECTIONS(Routes.COLLECTIONS, Ui.COLLECTIONS, Icons.Filled.Collections, Icons.Outlined.Collections),
     SEARCH(Routes.SEARCH, Ui.SEARCH, Icons.Filled.Search, Icons.Outlined.Search),
     SETTINGS(Routes.SETTINGS, Ui.SETTINGS, Icons.Filled.Settings, Icons.Outlined.Settings),

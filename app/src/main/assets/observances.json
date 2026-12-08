@@ -1,0 +1,188 @@
+{
+ "fromAzhwars": {
+  "poigai_azhwar": "poigai",
+  "bhoothathazhwar": "bhoothath",
+  "peyazhwar": "pey",
+  "thirumazhisai_azhwar": "thirumazhisai",
+  "nammazhwar": "nammazhwar",
+  "madhurakavi_azhwar": "madhurakavi",
+  "kulasekara_azhwar": "kulasekhara",
+  "periyazhwar": "periyazhwar",
+  "andal": "aandal",
+  "thondaradippodi_azhwar": "thondaradippodi",
+  "thiruppaanazhwar": "thiruppaan",
+  "thirumangai_azhwar": "thirumangai",
+  "thiruvarangathu_amudhanar": "amudhanar",
+  "vedanta_desikar": "desika"
+ },
+ "notes": {
+  "nathamunigal": {
+   "en": "The first of the Acharyas. Born at Kattumannarkoil, he recovered the four thousand pasurams from Nammazhwar at Thirukkurugur by reciting Madhurakavi's Kanninun Siruthaambu, arranged them, and set them to music for recitation before the Lord.",
+   "ta": "ஆசார்யர்களில் முதல்வர். காட்டுமன்னார்கோயிலில் அவதரித்தவர். மதுரகவியாரின் கண்ணிநுண் சிறுத்தாம்பை ஓதி, திருக்குருகூரில் நம்மாழ்வாரிடமிருந்து நாலாயிரம் பாசுரங்களையும் பெற்று, தொகுத்து, இறைவன் முன் ஓத இசையமைத்தவர்."
+  },
+  "uyyakkondar": {
+   "en": "Pundarikaksha of Thiruvellarai, disciple of Nathamunigal, who passed the tradition on to Manakkal Nambi.",
+   "ta": "திருவெள்ளறையில் அவதரித்த புண்டரீகாக்ஷர். நாதமுனிகளின் சீடர்; சம்பிரதாயத்தை மணக்கால் நம்பிக்கு அளித்தவர்."
+  },
+  "manakkal_nambi": {
+   "en": "Rama Mishra of Manakkal, disciple of Uyyakkondar, who drew Yamunacharya, later Alavandar, back to the tradition of his grandfather Nathamunigal.",
+   "ta": "மணக்காலில் அவதரித்த ராமமிச்ரர். உய்யக்கொண்டாரின் சீடர்; நாதமுனிகளின் பேரரான யாமுனாசார்யரை (ஆளவந்தாரை) சம்பிரதாயத்துக்கு மீட்டவர்."
+  },
+  "alavandar": {
+   "en": "Yamunacharya, grandson of Nathamunigal. Won half a kingdom in debate, hence 'Alavandar', then gave it up for the Lord of Srirangam. Author of Stotra Ratnam, Siddhi Trayam and Gitartha Sangraham; his disciples taught Ramanuja.",
+   "ta": "நாதமுனிகளின் பேரரான யாமுனாசார்யர். வாதில் வென்று அரசில் பாதியைப் பெற்றதால் 'ஆளவந்தார்'; பின் அதைத் துறந்து அரங்கனுக்கு ஆட்பட்டார். ஸ்தோத்ர ரத்னம், ஸித்தித்ரயம், கீதார்த்த ஸங்க்ரஹம் அருளியவர்; அவரது சீடர்களே எம்பெருமானாருக்கு ஆசார்யர்கள்."
+  },
+  "periya_nambi": {
+   "en": "Mahapurna, disciple of Alavandar, who gave Ramanuja pancha samskaram at Madhurantakam.",
+   "ta": "ஆளவந்தாரின் சீடரான மஹாபூர்ணர். மதுராந்தகத்தில் எம்பெருமானாருக்கு பஞ்ச ஸம்ஸ்காரம் செய்தருளியவர்."
+  },
+  "thirukkachi_nambi": {
+   "en": "Kanchipurna, who fanned Lord Varadaraja at Kanchi and conversed with Him. He brought Ramanuja the Lord's six words of guidance, and wrote the Devaraja Ashtakam.",
+   "ta": "காஞ்சி தேவப்பெருமாளுக்கு ஆலவட்டக் கைங்கர்யம் செய்து, அவருடன் உரையாடிய காஞ்சிபூர்ணர். பெருமாள் அருளிய ஆறு வார்த்தைகளை எம்பெருமானாருக்குக் கொணர்ந்தவர்; தேவராஜ அஷ்டகம் அருளியவர்."
+  },
+  "periya_thirumalai_nambi": {
+   "en": "Shailapurna, Ramanuja's maternal uncle, who served Lord Srinivasa at Tirumala and taught Ramanuja the Ramayana.",
+   "ta": "எம்பெருமானாரின் தாய்மாமனான சைலபூர்ணர். திருமலையில் திருவேங்கடமுடையானுக்குக் கைங்கர்யம் செய்தவர்; எம்பெருமானாருக்கு ஸ்ரீராமாயணம் உபதேசித்தவர்."
+  },
+  "thirukkoshtiyur_nambi": {
+   "en": "Goshtipurna, who taught Ramanuja the secret meaning of the Thirumanthram after many visits. When Ramanuja shared it with all from the temple tower, Nambi named him Emperumanar.",
+   "ta": "பலமுறை நடந்த பின் எம்பெருமானாருக்கு திருமந்திரத்தின் ரஹஸ்யார்த்தத்தை உபதேசித்த கோஷ்டிபூர்ணர். அதைக் கோபுரத்தின் மேலேறி அனைவருக்கும் உரைத்தபோது, அவருக்கு 'எம்பெருமானார்' எனத் திருநாமம் சாற்றியவர்."
+  },
+  "thirumalai_andan": {
+   "en": "Maladhara, disciple of Alavandar, who taught Ramanuja the meanings of Thiruvaimozhi.",
+   "ta": "ஆளவந்தாரின் சீடரான மாலாதரர். எம்பெருமானாருக்குத் திருவாய்மொழியின் பொருளை உபதேசித்தவர்."
+  },
+  "thiruvarangapperumal_arayar": {
+   "en": "Son of Alavandar, who sang the pasurams before Lord Ranganatha as Arayar, and taught Ramanuja.",
+   "ta": "ஆளவந்தாரின் திருக்குமாரர். அரங்கன் முன் அரையர் சேவையில் பாசுரங்களைப் பாடியவர்; எம்பெருமானாருக்கு உபதேசித்தவர்."
+  },
+  "emperumanar": {
+   "en": "Ramanuja, born at Sriperumbudur. He set out Visishtadvaita in the Sri Bhashya, Gita Bhashya and Vedartha Sangraham, ordered the worship at Srirangam, and opened the tradition to all. Every Acharya after him is reckoned in his line.",
+   "ta": "ஸ்ரீபெரும்புதூரில் அவதரித்த ராமானுஜர். ஸ்ரீபாஷ்யம், கீதா பாஷ்யம், வேதார்த்த ஸங்க்ரஹம் மூலம் விசிஷ்டாத்வைதத்தை நிலைநாட்டியவர்; திருவரங்கத்தின் வழிபாட்டை ஒழுங்குபடுத்தி, சம்பிரதாயத்தை அனைவருக்கும் திறந்தவர். அவருக்குப் பின் வந்த ஆசார்யர்கள் அனைவரும் அவர் வழியினரே."
+  },
+  "kooraththazhwan": {
+   "en": "Sri Vatsanka Mishra of Kooram, Ramanuja's foremost disciple and his scribe for the Sri Bhashya. He gave up his sight at the Chola court rather than deny the Lord, and wrote the Pancha Stavam.",
+   "ta": "கூரத்தில் அவதரித்த ஸ்ரீவத்ஸாங்க மிச்ரர். எம்பெருமானாரின் முதன்மைச் சீடர்; ஸ்ரீபாஷ்யம் எழுதுகையில் அவருக்குத் துணை நின்றவர். சோழன் அவையில் பெருமானை மறுக்காமல் கண்களை இழந்தவர்; பஞ்சஸ்தவம் அருளியவர்."
+  },
+  "mudaliandan": {
+   "en": "Dasarathi, Ramanuja's nephew, honoured as Yathiraja Paduka and as his tridandam.",
+   "ta": "எம்பெருமானாரின் மருமகனான தாசரதி. யதிராஜ பாதுகை என்றும், அவரது த்ரிதண்டம் என்றும் போற்றப்படுபவர்."
+  },
+  "embar": {
+   "en": "Govinda Perumal, Ramanuja's cousin, brought back to the tradition by Periya Thirumalai Nambi. He followed Ramanuja as his shadow and taught Parasara Bhattar.",
+   "ta": "எம்பெருமானாரின் சிற்றன்னை மகனான கோவிந்தப் பெருமாள். பெரிய திருமலை நம்பியால் சம்பிரதாயத்துக்கு மீட்கப்பட்டவர்; எம்பெருமானாரை நிழல் போலத் தொடர்ந்தவர்; பராசர பட்டருக்கு ஆசார்யர்."
+  },
+  "kidambi_achan": {
+   "en": "Pranatharthihara, who prepared Ramanuja's food and served him closely.",
+   "ta": "எம்பெருமானாருக்கு மடைப்பள்ளிக் கைங்கர்யம் செய்து அணுக்கத் தொண்டு புரிந்த ப்ரணதார்த்திஹரர்."
+  },
+  "vaduga_nambi": {
+   "en": "Andhrapurna, who held Ramanuja alone as his Lord, the model of devotion to the Acharya.",
+   "ta": "எம்பெருமானாரையே தெய்வமாகக் கொண்ட ஆந்த்ரபூர்ணர்; ஆசார்ய அபிமானத்துக்கு எடுத்துக்காட்டு."
+  },
+  "thirukkurugai_piran_pillan": {
+   "en": "Ramanuja's disciple, who at his bidding wrote the first commentary on Thiruvaimozhi, the Aaraayirappadi.",
+   "ta": "எம்பெருமானாரின் சீடர். அவர் ஆணைப்படி திருவாய்மொழிக்கு முதல் வியாக்கியானமான ஆறாயிரப்படியை அருளியவர்."
+  },
+  "engalazhwan": {
+   "en": "Vishnuchitta of Thiruvellarai, who wrote a commentary on the Vishnu Purana and taught Nadadur Ammal.",
+   "ta": "திருவெள்ளறையைச் சேர்ந்த விஷ்ணுசித்தர். விஷ்ணு புராணத்துக்கு வியாக்கியானம் அருளியவர்; நடாதூர் அம்மாளின் ஆசார்யர்."
+  },
+  "nadadur_ammal": {
+   "en": "Vatsya Varadacharya of Kanchi, a great teacher of the Sri Bhashya, named Ammal for his motherly care of Lord Varadaraja. He blessed the young Vedanta Desika.",
+   "ta": "காஞ்சியைச் சேர்ந்த வாத்ஸ்ய வரதாசார்யர். ஸ்ரீபாஷ்ய உபந்யாசத்தில் சிறந்தவர்; தேவப்பெருமாளைத் தாய் போலப் பேணியதால் 'அம்மாள்'. சிறுவராக இருந்த வேதாந்த தேசிகரை ஆசீர்வதித்தவர்."
+  },
+  "parasara_bhattar": {
+   "en": "Son of Kooraththazhwan, raised by Lord Ranganatha as His own. Author of the Sri Rangaraja Stavam, Sri Guna Ratna Kosam and the Vishnu Sahasranama commentary; he won Nanjeeyar to the tradition.",
+   "ta": "கூரத்தாழ்வானின் திருக்குமாரர்; அரங்கனால் தன் மகனாக வளர்க்கப்பட்டவர். ஸ்ரீரங்கராஜ ஸ்தவம், ஸ்ரீகுணரத்னகோசம், விஷ்ணு ஸஹஸ்ரநாம வியாக்கியானம் அருளியவர்; நஞ்சீயரைச் சம்பிரதாயத்துக்குக் கொணர்ந்தவர்."
+  },
+  "nanjeeyar": {
+   "en": "Once the scholar Vedanti Madhavar, won over by Parasara Bhattar. He wrote the Onbadhinaayirappadi commentary on Thiruvaimozhi.",
+   "ta": "வேதாந்தி மாதவராக இருந்து, பராசர பட்டரால் திருத்தப்பட்டவர். திருவாய்மொழிக்கு ஒன்பதினாயிரப்படி வியாக்கியானம் அருளியவர்."
+  },
+  "nampillai": {
+   "en": "Disciple of Nanjeeyar, whose discourses on Thiruvaimozhi at Srirangam were written down as the Eedu, the Muppaththaaraayirappadi.",
+   "ta": "நஞ்சீயரின் சீடர். திருவரங்கத்தில் அவர் அருளிய திருவாய்மொழி காலட்சேபமே ஈடு முப்பத்தாறாயிரப்படியாக எழுதப்பட்டது."
+  },
+  "periyavachan_pillai": {
+   "en": "Disciple of Nampillai, called the Vyakhyana Chakravarthi: he wrote commentaries on almost all the four thousand pasurams.",
+   "ta": "நம்பிள்ளையின் சீடர். நாலாயிரத்தின் பெரும்பாலான பிரபந்தங்களுக்கும் வியாக்கியானம் அருளியதால் 'வியாக்கியான சக்ரவர்த்தி'."
+  },
+  "vadakku_thiruveedhi_pillai": {
+   "en": "Disciple of Nampillai, who wrote down his master's discourses as the Eedu. Father of Pillai Lokacharyar and Azhagiya Manavala Perumal Nayanar.",
+   "ta": "நம்பிள்ளையின் சீடர். ஆசார்யரின் காலட்சேபத்தை ஈடாக எழுதியவர். பிள்ளை லோகாசார்யர், அழகிய மணவாளப் பெருமாள் நாயனாரின் தந்தை."
+  },
+  "pillai_lokacharyar": {
+   "en": "Son of Vadakku Thiruveedhi Pillai, author of the eighteen Rahasya works, among them Sri Vachana Bhushanam and Mumukshuppadi. In the invasion of Srirangam he went away with Lord Namperumal to keep Him safe.",
+   "ta": "வடக்குத் திருவீதிப் பிள்ளையின் திருக்குமாரர். ஸ்ரீவசன பூஷணம், முமுக்ஷுப்படி உள்ளிட்ட பதினெட்டு ரஹஸ்ய கிரந்தங்களை அருளியவர். திருவரங்கத்தின் மீது படையெடுப்பு நடந்தபோது நம்பெருமாளைக் காக்க உடன் எழுந்தருளியவர்."
+  },
+  "azhagiya_manavala_perumal_nayanar": {
+   "en": "Younger brother of Pillai Lokacharyar, author of the Acharya Hrudayam.",
+   "ta": "பிள்ளை லோகாசார்யரின் இளவல். ஆசார்ய ஹ்ருதயம் அருளியவர்."
+  },
+  "koorakulothama_dasar": {
+   "en": "Disciple of Pillai Lokacharyar, who brought Thiruvaimozhi Pillai back to the tradition.",
+   "ta": "பிள்ளை லோகாசார்யரின் சீடர். திருவாய்மொழிப் பிள்ளையைச் சம்பிரதாயத்துக்கு மீட்டவர்."
+  },
+  "thiruvaimozhi_pillai": {
+   "en": "Once a minister of the Pandya court, he gave himself to Thiruvaimozhi, restored Azhwarthirunagari, and taught Manavala Mamunigal.",
+   "ta": "பாண்டியன் அவையில் அமைச்சராக இருந்து, திருவாய்மொழிக்கே ஆட்பட்டவர். ஆழ்வார்திருநகரியைப் புனரமைத்தவர்; மணவாள மாமுனிகளின் ஆசார்யர்."
+  },
+  "manavala_mamunigal": {
+   "en": "Born at Azhwarthirunagari and held to be Ramanuja come again. After he expounded the Eedu at Srirangam for a year, Lord Ranganatha Himself gave him the thaniyan 'Srisailesa Dayapatram'. Author of the Upadesa Rathinamalai.",
+   "ta": "ஆழ்வார்திருநகரியில் அவதரித்தவர்; எம்பெருமானாரின் புனரவதாரமாகப் போற்றப்படுபவர். திருவரங்கத்தில் ஓராண்டு ஈடு காலட்சேபம் செய்தபின், அரங்கனே 'ஸ்ரீசைலேச தயாபாத்ரம்' தனியனை அருளினார். உபதேச ரத்தினமாலை அருளியவர்."
+  },
+  "ponnadikkal_jeeyar": {
+   "en": "First disciple of Manavala Mamunigal and the first Jeeyar of the Vanamamalai Mutt at Nanguneri.",
+   "ta": "மணவாள மாமுனிகளின் முதல் சீடர்; நாங்குநேரி வானமாமலை மடத்தின் முதல் ஜீயர்."
+  },
+  "kumara_varadacharya": {
+   "en": "Nainacharya, son and disciple of Vedanta Desika, who carried on his father's teaching and writings.",
+   "ta": "வேதாந்த தேசிகரின் திருக்குமாரரும் சீடருமான நயினாசார்யர். தந்தையின் உபதேசங்களையும் கிரந்தங்களையும் தொடர்ந்து வளர்த்தவர்."
+  },
+  "brahmatantra_swatantra_jeeyar": {
+   "en": "Disciple of Vedanta Desika and the first Jeeyar of the Parakala Mutt.",
+   "ta": "வேதாந்த தேசிகரின் சீடர்; பரகால மடத்தின் முதல் ஜீயர்."
+  },
+  "adivan_satakopa_jeeyar": {
+   "en": "Founder of the Ahobila Mutt, who received sannyasa from Lord Lakshmi Narasimha at Ahobilam.",
+   "ta": "அஹோபில மடத்தை நிறுவியவர்; அஹோபிலத்தில் லக்ஷ்மீ நரஸிம்ஹனிடமே ஸந்யாஸம் பெற்றவர்."
+  },
+  "periya_andavan": {
+   "en": "Srinivasa Mahadesikan, revered as Periya Andavan, the Acharya from whom the Srimad Andavan Ashramam of Srirangam takes its line.",
+   "ta": "பெரிய ஆண்டவன் எனப் போற்றப்படும் ஸ்ரீநிவாஸ மஹாதேசிகன்; திருவரங்கம் ஸ்ரீமத் ஆண்டவன் ஆச்ரமத்தின் பரம்பரை இவரிடமிருந்து தொடங்குகிறது."
+  },
+  "karthigai_deepam": {
+   "en": "The full moon of Karthigai under the Krittika star: lamps are lit in every Perumal temple and home. It is also Thirumangai Azhwar's Thirunakshatram, and Anadhyayana Kaalam begins the next day.",
+   "ta": "கார்த்திகை மாதம் கார்த்திகை நட்சத்திரப் பௌர்ணமி: பெருமாள் கோயில்களிலும் இல்லங்களிலும் தீபம் ஏற்றப்படும். திருமங்கையாழ்வாரின் திருநட்சத்திரமும் இதுவே; மறுநாள் அனத்யயன காலம் தொடங்குகிறது."
+  },
+  "vaikunta_ekadasi": {
+   "en": "The Ekadasi of the bright fortnight in Margazhi. The Paramapada Vasal opens at dawn, and the Raa Pathu half of the Adhyayana Utsavam begins, with Thiruvaimozhi recited before the Lord.",
+   "ta": "மார்கழி வளர்பிறை ஏகாதசி. விடியலில் பரமபத வாசல் திறக்கப்படும்; அத்யயன உத்ஸவத்தின் ராப்பத்து தொடங்கி, திருவாய்மொழி இறைவன் முன் ஓதப்படும்."
+  },
+  "thai_hastham": {
+   "en": "Hastham in Thai, Kooraththazhwan's Thirunakshatram, kept as a festival of its own.",
+   "ta": "தை அஸ்தம்; கூரத்தாழ்வானின் திருநட்சத்திரம், தனி உத்ஸவமாகக் கொண்டாடப்படுகிறது."
+  },
+  "thirunedunthaandakam": {
+   "en": "The eve of the Adhyayana Utsavam, when Thirumangai Azhwar's Thirunedunthaandakam is recited. It was he who first asked the Lord for a festival in which Nammazhwar's Thiruvaimozhi would be heard.",
+   "ta": "அத்யயன உத்ஸவத்தின் முன்னாள்; திருமங்கையாழ்வாரின் திருநெடுந்தாண்டகம் ஓதப்படும். நம்மாழ்வாரின் திருவாய்மொழி கேட்கும் உத்ஸவத்தை முதலில் இறைவனிடம் வேண்டியவர் அவரே."
+  },
+  "adhyayana_utsavam_start": {
+   "en": "The first day of Pagal Pathu, the ten mornings before Vaikunta Ekadasi when the Mudhalayiram and Periya Thirumozhi are recited before the Lord. The Prabandham is heard again after Anadhyayana Kaalam.",
+   "ta": "பகல்பத்தின் முதல் நாள். வைகுண்ட ஏகாதசிக்கு முந்தைய பத்து நாட்களும் முதலாயிரமும் பெரிய திருமொழியும் இறைவன் முன் ஓதப்படும். அனத்யயன காலத்துக்குப் பின் பிரபந்தம் மீண்டும் ஒலிக்கிறது."
+  },
+  "thiruvaimozhi_saarrumurai": {
+   "en": "The last day of Raa Pathu: Thiruvaimozhi is completed, and Nammazhwar's reaching the Lord's feet is enacted (Thiruvadi Thozhal).",
+   "ta": "ராப்பத்தின் நிறைவு நாள்: திருவாய்மொழி சாற்றுமுறை; நம்மாழ்வார் திருவடி தொழும் வைபவம் நடைபெறும்."
+  },
+  "iyarpa_saarrumurai": {
+   "en": "The closing day of the Adhyayana Utsavam, when the Iyarpa is recited and the festival is brought to its close.",
+   "ta": "அத்யயன உத்ஸவத்தின் நிறைவு நாள்; இயற்பா ஓதப்பட்டு உத்ஸவம் சாற்றுமுறை பெறும்."
+  },
+  "anadhyayana_kaalam": {
+   "en": "From the day after Thirukarthigai Deepam until the Adhyayana Utsavam, the Divya Prabandham is not recited; only the thaniyans are. The pasurams are heard afresh before the Lord when the festival begins.",
+   "ta": "திருக்கார்த்திகை தீபத்தின் மறுநாள் முதல் அத்யயன உத்ஸவம் வரை திவ்யப் பிரபந்தம் ஓதப்படுவதில்லை; தனியன்கள் மட்டுமே சேவிக்கப்படும். உத்ஸவம் தொடங்கியதும் பாசுரங்கள் இறைவன் முன் புதிதாக ஒலிக்கின்றன."
+  }
+ }
+}

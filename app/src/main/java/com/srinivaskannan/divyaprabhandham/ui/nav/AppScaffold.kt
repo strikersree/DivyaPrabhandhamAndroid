@@ -42,6 +42,8 @@ import com.srinivaskannan.divyaprabhandham.ui.components.EmptyState
 import com.srinivaskannan.divyaprabhandham.ui.components.MusicPill
 import com.srinivaskannan.divyaprabhandham.ui.components.ResumePill
 import com.srinivaskannan.divyaprabhandham.ui.desams.DesamDetailScreen
+import com.srinivaskannan.divyaprabhandham.ui.calendar.CalendarScreen
+import com.srinivaskannan.divyaprabhandham.ui.calendar.CalendarSubscribeScreen
 import com.srinivaskannan.divyaprabhandham.ui.desams.DesamsScreen
 import com.srinivaskannan.divyaprabhandham.ui.home.HomeScreen
 import com.srinivaskannan.divyaprabhandham.ui.reader.ReaderScreen
@@ -190,7 +192,9 @@ private fun NavigationShell(
                     currentRoute == null -> Routes.HOME
                     currentRoute.startsWith("division/") ||
                         currentRoute.startsWith("reader/") -> Routes.HOME
-                    currentRoute.startsWith("desam/") -> Routes.DESAMS
+                    currentRoute == Routes.DESAMS ||
+                        currentRoute.startsWith("desam/") -> Routes.HOME
+                    currentRoute == Routes.CALENDAR_SUBSCRIBE -> Routes.CALENDAR
                     currentRoute == Routes.ABOUT ||
                         currentRoute == Routes.TIP_JAR -> Routes.SETTINGS
                     else -> currentRoute
@@ -249,13 +253,24 @@ private fun NavigationShell(
                             onOpenSection = openSection,
                             onOpenFavourites = { navController.navigate(Routes.FAVOURITES) },
                             onOpenCollection = { navController.navigate(Routes.collectionRead(it)) },
+                            onOpenDesams = { navController.navigate(Routes.DESAMS) },
                         )
                     }
 
+                    // Pushed from Home's card now that the Calendar holds the tab.
                     composable(Routes.DESAMS) {
                         DesamsScreen(
                             onOpenDesam = { navController.navigate(Routes.desam(it)) },
+                            onBack = { navController.popBackStack() },
                         )
+                    }
+
+                    composable(Routes.CALENDAR) {
+                        CalendarScreen(onOpenSubscribe = { navController.navigate(Routes.CALENDAR_SUBSCRIBE) })
+                    }
+
+                    composable(Routes.CALENDAR_SUBSCRIBE) {
+                        CalendarSubscribeScreen(onBack = { navController.popBackStack() })
                     }
 
                     composable(Routes.COLLECTIONS) {

@@ -1047,7 +1047,7 @@ private fun syllableMarked(text: String, mark: SpanStyle): AnnotatedString =
     }
 
 @Composable
-private fun AttributionHeader(text: String, accent: Color) {
+internal fun AttributionHeader(text: String, accent: Color) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

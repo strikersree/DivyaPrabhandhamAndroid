@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.srinivaskannan.divyaprabhandham.data.BookSection
+import com.srinivaskannan.divyaprabhandham.prefs.BuiltInCollections
+import com.srinivaskannan.divyaprabhandham.ui.reader.AttributionHeader
 import com.srinivaskannan.divyaprabhandham.data.Stanza
 import com.srinivaskannan.divyaprabhandham.data.Ui
 import com.srinivaskannan.divyaprabhandham.data.Work
@@ -67,7 +69,15 @@ import com.srinivaskannan.divyaprabhandham.ui.theme.repeatHighlight
  * or section changes from the previous entry, so the person always knows
  * what they're reading without it interrupting the scroll.
  */
-private data class ResolvedEntry(val key: String, val section: BookSection, val stanza: Stanza, val work: Work?)
+private data class ResolvedEntry(
+    val key: String,
+    val section: BookSection,
+    val stanza: Stanza,
+    val work: Work?,
+    /** The attribution line ("நாதமுனிகள் அருளிச் செய்தது") the verse's own
+     *  section opens it with, carried in for Podhu Thaniyangal (KAN-16). */
+    val attribution: String? = null,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,10 +97,16 @@ fun CollectionReaderScreen(collectionId: String, onBack: () -> Unit, onManage: (
         return
     }
 
+    val attributions = collection.id == BuiltInCollections.PODHU_THANIYANGAL_ID
     val entries = remember(collection.id, collection.pasuramKeys, script) {
         collection.pasuramKeys.mapNotNull { key ->
             val (section, stanza) = repository.stanzaForKey(key, script) ?: return@mapNotNull null
-            ResolvedEntry(key, section, stanza, repository.workContaining(section.id))
+            // A stanza's index is its place in the section's parse, the same
+            // for every script, so the block before it is at index - 1.
+            val heading = if (attributions && stanza.index > 0) {
+                section.stanzas(script).getOrNull(stanza.index - 1)?.takeIf { it.isHeading }?.text
+            } else null
+            ResolvedEntry(key, section, stanza, repository.workContaining(section.id), heading)
         }
     }
 
@@ -142,6 +158,10 @@ fun CollectionReaderScreen(collectionId: String, onBack: () -> Unit, onManage: (
                 Column {
                     if (entry.section.id != lastSectionId) {
                         SourceHeader(entry.work, entry.section, script, palette, accent)
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    entry.attribution?.let {
+                        AttributionHeader(it, accent)
                         Spacer(Modifier.height(10.dp))
                     }
                     ContinuousStanzaCard(entry.stanza, fontFamily, fontSize, lineHeight, palette)
