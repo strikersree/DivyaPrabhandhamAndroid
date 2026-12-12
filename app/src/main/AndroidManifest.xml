@@ -158,6 +158,11 @@
             android:name=".notify.StreakReminderReceiver"
             android:exported="false" />
 
+        <!-- Fires each day's Margazhi pasuram at 6 AM (KAN-66). -->
+        <receiver
+            android:name=".notify.MargazhiReminderReceiver"
+            android:exported="false" />
+
         <!-- Fires the sparse tip-jar nudge, for someone who has been away. -->
         <receiver
             android:name=".notify.SupportReminderReceiver"

@@ -291,6 +291,9 @@ enum class Ui {
     STREAK_REMINDER_FOOTER,
     STREAK_NOTIFY_BODY,
     STREAK_CELEBRATION,
+    MARGAZHI_REMINDER,
+    MARGAZHI_REMINDER_FOOTER,
+    MARGAZHI_NOTIFY_TITLE,
 
     // The Calendar tab (KAN-55/56/60/16, ported from iOS 2.0)
     CALENDAR,
@@ -715,6 +718,9 @@ object UiText {
         Ui.LEGEND_MISSED to ("தவறியது" to "Missed"),
         Ui.TAP_DAY_HINT to ("ஒரு நாளைத் தொட்டு அன்று படித்ததைக் காணுங்கள்" to "Tap a day to see what you read"),
         Ui.NO_READING_THAT_DAY to ("அன்று படிக்கவில்லை" to "Nothing read that day"),
+        Ui.MARGAZHI_REMINDER to ("மார்கழி: இன்றைய திருப்பாவை" to "Margazhi: today's Thiruppavai"),
+        Ui.MARGAZHI_REMINDER_FOOTER to ("மார்கழி மாதம் முழுவதும் (டிசம்பர் 16 – ஜனவரி 14) காலை 6 மணிக்கு அன்றைய திருப்பாவைப் பாசுரம். தொட்டால் அந்தப் பாசுரம் திறக்கும்." to "Through Margazhi (16 December – 14 January), the day's Thiruppavai pasuram at 6 AM. Tap it to open the pasuram."),
+        Ui.MARGAZHI_NOTIFY_TITLE to ("மார்கழி %d · திருப்பாவை %d" to "Margazhi day %d · Thiruppavai %d"),
         Ui.STREAK_REMINDER to ("தொடர் நினைவூட்டல்" to "Streak reminder"),
         Ui.STREAK_REMINDER_FOOTER to ("இன்று 2 நிமிடம் படிக்காவிட்டால், நாள் முடிய 3 மணி நேரம் முன் (இரவு 9 மணிக்கு) நள்ளிரவு வரையிலான கவுண்ட்டவுனுடன் நினைவூட்டும்." to "If you haven't read for 2 minutes today, a reminder with a countdown to midnight arrives 3 hours before the day ends, at 9 PM."),
         Ui.STREAK_NOTIFY_BODY to ("தொடரைக் காக்க ஒரு பாசுரத்தை 2 நிமிடம் படியுங்கள்." to "Read a pasuram for 2 minutes to keep it going."),

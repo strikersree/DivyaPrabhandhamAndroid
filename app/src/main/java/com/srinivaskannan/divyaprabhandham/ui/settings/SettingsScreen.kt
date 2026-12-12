@@ -683,6 +683,35 @@ private fun NotificationsPane(appState: AppState) {
     }
     GroupFooter(appState.ui(Ui.STREAK_REMINDER_FOOTER))
 
+    // Margazhi's daily pasuram (KAN-66): its own switch, on by default.
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = appState.ui(Ui.MARGAZHI_REMINDER),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = appState.margazhiNotificationsEnabled,
+                onCheckedChange = { wanted ->
+                    appState.updateMargazhiNotificationsEnabled(wanted)
+                    ReminderScheduler.reschedule(context, appState)
+                    if (wanted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !NotificationManagerCompat.from(context).areNotificationsEnabled()
+                    ) {
+                        streakPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+            )
+        }
+    }
+    GroupFooter(appState.ui(Ui.MARGAZHI_REMINDER_FOOTER))
+
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(
             modifier = Modifier

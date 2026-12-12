@@ -195,6 +195,16 @@ class AppState private constructor(
     var streakRemindersEnabled: Boolean by mutableStateOf(snapshot.streakRemindersEnabled)
         private set
 
+    /** The 6 AM notification with each day's Thiruppavai pasuram through
+     *  Margazhi (KAN-66). On by default; it still needs notification permission. */
+    var margazhiNotificationsEnabled: Boolean by mutableStateOf(snapshot.margazhiNotificationsEnabled)
+        private set
+
+    /** Set once notification permission has been asked for Margazhi, so the
+     *  request is never repeated. */
+    var margazhiPermissionAsked: Boolean by mutableStateOf(snapshot.margazhiPermissionAsked)
+        private set
+
     var widgetAayiram: WidgetAayiram by mutableStateOf(snapshot.widgetAayiram)
         internal set
 
@@ -654,6 +664,16 @@ class AppState private constructor(
         persist { it[Keys.STREAK_REMINDERS] = value }
     }
 
+    fun updateMargazhiNotificationsEnabled(value: Boolean) {
+        margazhiNotificationsEnabled = value
+        persist { it[Keys.MARGAZHI_NOTIFY] = value }
+    }
+
+    fun noteMargazhiPermissionAsked() {
+        margazhiPermissionAsked = true
+        persist { it[Keys.MARGAZHI_ASKED] = true }
+    }
+
     fun noteTipPromptShown() {
         val now = System.currentTimeMillis()
         lastTipPrompt = now
@@ -756,6 +776,8 @@ class AppState private constructor(
         val notificationsEnabled: Boolean,
         val reminderTimes: List<ReminderTime>,
         val streakRemindersEnabled: Boolean,
+        val margazhiNotificationsEnabled: Boolean,
+        val margazhiPermissionAsked: Boolean,
         val widgetAayiram: WidgetAayiram,
         val syncEnabled: Boolean,
         val supporterSince: Long?,
@@ -789,6 +811,8 @@ class AppState private constructor(
         val NOTIFY_ENABLED = booleanPreferencesKey("dp.notifyEnabled")
         val NOTIFY_TIMES = stringPreferencesKey("dp.notifyTimes")
         val STREAK_REMINDERS = booleanPreferencesKey("dp.streakReminders")
+        val MARGAZHI_NOTIFY = booleanPreferencesKey("dp.margazhiNotify")
+        val MARGAZHI_ASKED = booleanPreferencesKey("dp.margazhiPermissionAsked")
         val WIDGET_AAYIRAM = stringPreferencesKey("dp.widgetAayiram")
         val SYNC = booleanPreferencesKey("dp.sync")
         val SUPPORTER_SINCE = longPreferencesKey("dp.supporterSince")
@@ -892,6 +916,8 @@ class AppState private constructor(
                     runCatching { json.decodeFromString<List<ReminderTime>>(it) }.getOrNull()
                 } ?: emptyList(),
                 streakRemindersEnabled = prefs[Keys.STREAK_REMINDERS] ?: true,
+                margazhiNotificationsEnabled = prefs[Keys.MARGAZHI_NOTIFY] ?: true,
+                margazhiPermissionAsked = prefs[Keys.MARGAZHI_ASKED] ?: false,
                 widgetAayiram = WidgetAayiram.from(prefs[Keys.WIDGET_AAYIRAM]),
                 syncEnabled = prefs[Keys.SYNC] ?: false,
                 supporterSince = prefs[Keys.SUPPORTER_SINCE],

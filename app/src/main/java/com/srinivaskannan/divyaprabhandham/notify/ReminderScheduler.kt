@@ -77,6 +77,8 @@ object ReminderScheduler {
         cancelAll(context)
         // Its own switch, on by default, independent of the daily reminders.
         StreakReminder.schedule(context, appState)
+        // Margazhi's daily pasuram (KAN-66): its own switch too.
+        MargazhiReminder.schedule(context, appState)
         if (!appState.notificationsEnabled) return
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 

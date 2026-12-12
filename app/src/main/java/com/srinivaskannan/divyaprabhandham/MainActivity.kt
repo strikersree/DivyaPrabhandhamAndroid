@@ -146,6 +146,41 @@ class MainActivity : ComponentActivity() {
 
                     LaunchedEffect(Unit) { startup.tipJar.connect(this@MainActivity) }
 
+                    // Margazhi (KAN-66): the 30 notifications' text follows the
+                    // reader's script and menu language, so it is rewritten and
+                    // the alarms re-armed whenever either changes.
+                    LaunchedEffect(appState.scriptChoice, appState.uiEnglish) {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                            com.srinivaskannan.divyaprabhandham.notify.MargazhiReminder
+                                .prepare(this@MainActivity, startup.repository, appState)
+                        }
+                        com.srinivaskannan.divyaprabhandham.notify.ReminderScheduler
+                            .reschedule(this@MainActivity, appState)
+                    }
+                    // Someone never asked for notification permission is asked
+                    // once, from a week before Margazhi until it ends, and never
+                    // over the welcome screens. Settings keeps the switch.
+                    val margazhiPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+                        ActivityResultContracts.RequestPermission(),
+                    ) { granted ->
+                        if (granted) {
+                            com.srinivaskannan.divyaprabhandham.notify.ReminderScheduler
+                                .reschedule(this@MainActivity, appState)
+                        }
+                    }
+                    LaunchedEffect(appState.onboardingComplete) {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+                            appState.onboardingComplete &&
+                            appState.margazhiNotificationsEnabled &&
+                            !appState.margazhiPermissionAsked &&
+                            com.srinivaskannan.divyaprabhandham.notify.MargazhiReminder.isNear() &&
+                            !androidx.core.app.NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
+                        ) {
+                            appState.noteMargazhiPermissionAsked()
+                            margazhiPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+
                     LaunchedEffect(Unit) {
                         appState.seedOrSyncBuiltInCollection(
                             id = com.srinivaskannan.divyaprabhandham.prefs.BuiltInCollections.DESIKA_PRABHANDHA_SAATHTHUMURAI_ID,
