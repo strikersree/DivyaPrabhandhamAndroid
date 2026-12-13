@@ -168,9 +168,12 @@ class MainActivity : ComponentActivity() {
                                 .reschedule(this@MainActivity, appState)
                         }
                     }
-                    LaunchedEffect(appState.onboardingComplete) {
+                    // Keyed on What's New too: the request waits until that
+                    // sheet is closed, so the system dialog never covers it.
+                    LaunchedEffect(appState.onboardingComplete, appState.whatsNewDue) {
                         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
                             appState.onboardingComplete &&
+                            !appState.whatsNewDue &&
                             appState.margazhiNotificationsEnabled &&
                             !appState.margazhiPermissionAsked &&
                             com.srinivaskannan.divyaprabhandham.notify.MargazhiReminder.isNear() &&
@@ -272,6 +275,13 @@ class MainActivity : ComponentActivity() {
                                     modifier = androidx.compose.ui.Modifier
                                         .align(androidx.compose.ui.Alignment.TopCenter),
                                 )
+                                // What's New, once, the first time the app
+                                // opens after an update (KAN-67).
+                                if (appState.whatsNewDue) {
+                                    com.srinivaskannan.divyaprabhandham.ui.whatsnew.WhatsNewSheet(
+                                        onDismiss = { appState.noteWhatsNewSeen() },
+                                    )
+                                }
                             }
                         }
                     }

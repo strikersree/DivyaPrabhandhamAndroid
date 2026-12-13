@@ -205,6 +205,23 @@ class AppState private constructor(
     var margazhiPermissionAsked: Boolean by mutableStateOf(snapshot.margazhiPermissionAsked)
         private set
 
+    /** The What's New content version already shown (or skipped, on a fresh
+     *  install). Device-local, like onboarding (KAN-67). */
+    var whatsNewSeenVersion: String? by mutableStateOf(snapshot.whatsNewSeenVersion)
+        private set
+
+    /** Whether this launch owes the reader What's New: an update from an
+     *  earlier version, never a fresh install. */
+    val whatsNewDue: Boolean
+        get() = onboardingComplete &&
+            whatsNewSeenVersion != com.srinivaskannan.divyaprabhandham.ui.whatsnew.WhatsNew.VERSION
+
+    fun noteWhatsNewSeen() {
+        val version = com.srinivaskannan.divyaprabhandham.ui.whatsnew.WhatsNew.VERSION
+        whatsNewSeenVersion = version
+        persist { it[Keys.WHATS_NEW_SEEN] = version }
+    }
+
     var widgetAayiram: WidgetAayiram by mutableStateOf(snapshot.widgetAayiram)
         internal set
 
@@ -637,6 +654,8 @@ class AppState private constructor(
         if (onboardingComplete) return
         onboardingComplete = true
         commit { it[Keys.ONBOARDING] = true }
+        // A fresh install meets the app through onboarding, not What's New.
+        noteWhatsNewSeen()
     }
 
     fun updateAppIconKey(value: String) {
@@ -778,6 +797,7 @@ class AppState private constructor(
         val streakRemindersEnabled: Boolean,
         val margazhiNotificationsEnabled: Boolean,
         val margazhiPermissionAsked: Boolean,
+        val whatsNewSeenVersion: String?,
         val widgetAayiram: WidgetAayiram,
         val syncEnabled: Boolean,
         val supporterSince: Long?,
@@ -813,6 +833,7 @@ class AppState private constructor(
         val STREAK_REMINDERS = booleanPreferencesKey("dp.streakReminders")
         val MARGAZHI_NOTIFY = booleanPreferencesKey("dp.margazhiNotify")
         val MARGAZHI_ASKED = booleanPreferencesKey("dp.margazhiPermissionAsked")
+        val WHATS_NEW_SEEN = stringPreferencesKey("dp.whatsNewSeenVersion")
         val WIDGET_AAYIRAM = stringPreferencesKey("dp.widgetAayiram")
         val SYNC = booleanPreferencesKey("dp.sync")
         val SUPPORTER_SINCE = longPreferencesKey("dp.supporterSince")
@@ -918,6 +939,7 @@ class AppState private constructor(
                 streakRemindersEnabled = prefs[Keys.STREAK_REMINDERS] ?: true,
                 margazhiNotificationsEnabled = prefs[Keys.MARGAZHI_NOTIFY] ?: true,
                 margazhiPermissionAsked = prefs[Keys.MARGAZHI_ASKED] ?: false,
+                whatsNewSeenVersion = prefs[Keys.WHATS_NEW_SEEN],
                 widgetAayiram = WidgetAayiram.from(prefs[Keys.WIDGET_AAYIRAM]),
                 syncEnabled = prefs[Keys.SYNC] ?: false,
                 supporterSince = prefs[Keys.SUPPORTER_SINCE],
