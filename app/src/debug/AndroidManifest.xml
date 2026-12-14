@@ -9,20 +9,17 @@
     -->
     <application>
         <!--
-          Its own launcher icon, so the test is one tap away on a phone, and
-          its own task: sharing the app's, the icon just brought the app back
-          whenever the app was already open.
+          No launcher icon: with one, it was the first launcher activity in
+          the debug manifest, so Android Studio's Run opened it instead of the
+          app. Exported so adb can open it:
+            adb shell am start -n com.srinivaskannan.divyaprabhandham.debug/com.srinivaskannan.divyaprabhandham.remote.RemoteProbeActivity
+          Its own task, so it does not stack on top of the app.
         -->
         <activity
             android:name=".remote.RemoteProbeActivity"
             android:exported="true"
             android:taskAffinity="${applicationId}.remotetest"
             android:label="DP Remote Test"
-            android:theme="@style/Theme.DivyaPrabhandham">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.DivyaPrabhandham" />
     </application>
 </manifest>

@@ -137,8 +137,9 @@ private val testAlbums = listOf(
 )
 
 /**
- * Debug-only test screen for the remote-control pill. Has its own launcher
- * icon ("DP Remote Test"); see [RemoteProbe] for what it is finding out.
+ * Debug-only test screen for the remote-control pill. It has no launcher
+ * icon; open it with adb (see app/src/debug/AndroidManifest.xml). See
+ * [RemoteProbe] for what it is finding out.
  */
 class RemoteProbeActivity : ComponentActivity() {
 
