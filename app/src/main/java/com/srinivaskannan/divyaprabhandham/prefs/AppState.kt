@@ -170,6 +170,11 @@ class AppState private constructor(
     var followRecitation: Boolean by mutableStateOf(snapshot.followRecitation)
         private set
 
+    /** Follow your reading (KAN-68): with no recitation followed, the reader
+     *  rings the pasuram at the top of the screen. On by default. */
+    var highlightOnScroll: Boolean by mutableStateOf(snapshot.highlightOnScroll)
+        private set
+
     /** Whether the marks should actually be drawn right now. */
     val syllableMarksActive: Boolean
         get() = showSyllableMarks && scriptChoice == ScriptChoice.TAMIL
@@ -564,6 +569,12 @@ class AppState private constructor(
         persist { it[Keys.FOLLOW_RECITATION] = value }
     }
 
+    /** Device-local, like Follow recitation. */
+    fun updateHighlightOnScroll(value: Boolean) {
+        highlightOnScroll = value
+        persist { it[Keys.HIGHLIGHT_ON_SCROLL] = value }
+    }
+
     fun updateSyllableMarks(value: Boolean) {
         showSyllableMarks = value
         commit { it[Keys.SYLLABLE_MARKS] = value }
@@ -790,6 +801,7 @@ class AppState private constructor(
         val script: ScriptChoice,
         val syllableMarks: Boolean,
         val followRecitation: Boolean = false,
+        val highlightOnScroll: Boolean = true,
         val uiLanguage: UiLanguage,
         val font: FontChoice,
         val notificationsEnabled: Boolean,
@@ -827,6 +839,7 @@ class AppState private constructor(
         val SCRIPT = stringPreferencesKey("dp.script")
         val SYLLABLE_MARKS = booleanPreferencesKey("dp.syllableMarks")
         val FOLLOW_RECITATION = booleanPreferencesKey("dp.followRecitation")
+        val HIGHLIGHT_ON_SCROLL = booleanPreferencesKey("dp.highlightOnScroll")
         val FONT_FAMILY = stringPreferencesKey("dp.fontFamily")
         val NOTIFY_ENABLED = booleanPreferencesKey("dp.notifyEnabled")
         val NOTIFY_TIMES = stringPreferencesKey("dp.notifyTimes")
@@ -922,6 +935,7 @@ class AppState private constructor(
                 script = ScriptChoice.from(prefs[Keys.SCRIPT]),
                 syllableMarks = prefs[Keys.SYLLABLE_MARKS] ?: false,
                 followRecitation = prefs[Keys.FOLLOW_RECITATION] ?: false,
+                highlightOnScroll = prefs[Keys.HIGHLIGHT_ON_SCROLL] ?: true,
                 uiLanguage = UiLanguage.from(prefs[Keys.UI_LANG]) ?: run {
                     val freshInstall = prefs.asMap().isEmpty()
                     val script = ScriptChoice.from(prefs[Keys.SCRIPT])

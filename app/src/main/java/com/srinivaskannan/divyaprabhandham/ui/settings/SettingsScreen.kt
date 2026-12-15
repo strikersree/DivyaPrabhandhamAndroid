@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Delete
@@ -62,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.compose.ui.text.SpanStyle
@@ -241,7 +243,22 @@ private fun RootList(
         onClick = { onPane(Pane.WIDGET) },
     )
     PlayerControlsRow(appState)
-    FollowRecitationRow(appState)
+
+    GroupHeader(appState.ui(Ui.HIGHLIGHT_HEADER))
+    SwitchRow(
+        icon = Icons.Filled.GraphicEq,
+        title = appState.ui(Ui.FOLLOW_RECITATION),
+        footer = appState.ui(Ui.FOLLOW_RECITATION_FOOTER),
+        checked = appState.followRecitation,
+        onCheckedChange = { appState.updateFollowRecitation(it) },
+    )
+    SwitchRow(
+        icon = Icons.Filled.BorderColor,
+        title = appState.ui(Ui.HIGHLIGHT_ON_SCROLL),
+        footer = appState.ui(Ui.HIGHLIGHT_ON_SCROLL_FOOTER),
+        checked = appState.highlightOnScroll,
+        onCheckedChange = { appState.updateHighlightOnScroll(it) },
+    )
 
     GroupHeader(appState.ui(Ui.ABOUT))
     ListRow(
@@ -326,11 +343,18 @@ private fun PlayerControlsRow(appState: AppState) {
 }
 
 /**
- * Follow recitation, also switchable from the reader's waveform button.
- * The same setting either way.
+ * A switch with its explanation under the title: the two Pasuram highlight
+ * settings. Follow recitation is also switchable from the reader's waveform
+ * button; the same setting either way.
  */
 @Composable
-private fun FollowRecitationRow(appState: AppState) {
+private fun SwitchRow(
+    icon: ImageVector,
+    title: String,
+    footer: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(
             modifier = Modifier
@@ -340,25 +364,22 @@ private fun FollowRecitationRow(appState: AppState) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Icon(
-                Icons.Filled.GraphicEq,
+                icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = appState.ui(Ui.FOLLOW_RECITATION),
+                    text = title,
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text = appState.ui(Ui.FOLLOW_RECITATION_FOOTER),
+                    text = footer,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(
-                checked = appState.followRecitation,
-                onCheckedChange = { appState.updateFollowRecitation(it) },
-            )
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
     }
 }

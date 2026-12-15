@@ -26,6 +26,9 @@ enum class Ui {
     FOLLOW_RECITATION_RESUME,
     FOLLOW_RECITATION_ON,
     FOLLOW_RECITATION_OFF,
+    HIGHLIGHT_HEADER,
+    HIGHLIGHT_ON_SCROLL,
+    HIGHLIGHT_ON_SCROLL_FOOTER,
     FULLSCREEN_TOGGLE,
     EXIT_FULLSCREEN,
     SYLLABLE_HEADER,
@@ -390,6 +393,12 @@ object UiText {
         Ui.FOLLOW_RECITATION_RESUME to ("பாராயணத்துக்குத் திரும்பு" to "Back to recitation"),
         Ui.FOLLOW_RECITATION_ON to ("பாராயணத்துடன் தொடர்தல் இயக்கத்தில்" to "Following the recitation"),
         Ui.FOLLOW_RECITATION_OFF to ("பாராயணத்துடன் தொடர்தல் நிறுத்தப்பட்டது" to "Stopped following the recitation"),
+        Ui.HIGHLIGHT_HEADER to ("பாசுர ஒளிர்வு" to "Pasuram highlight"),
+        Ui.HIGHLIGHT_ON_SCROLL to ("வாசிப்புடன் தொடர்" to "Follow your reading"),
+        Ui.HIGHLIGHT_ON_SCROLL_FOOTER to (
+            "பாராயணம் இல்லாமல் படிக்கும்போது, திரையின் மேலே உள்ள பாசுரம் ஒளிரும்; உருட்டும்போது அடுத்ததற்கு நகரும்." to
+                "When you read without a recitation, the pasuram at the top of the screen is highlighted, and the highlight moves as you scroll."
+            ),
         Ui.FULLSCREEN_TOGGLE to ("முழுத்திரை மாற்ற" to "Toggle fullscreen"),
         Ui.EXIT_FULLSCREEN to ("முழுத்திரையிலிருந்து வெளியேறு" to "Exit fullscreen"),
         Ui.SYLLABLE_HEADER to ("அசை எண்கள்" to "Syllable Numbers"),

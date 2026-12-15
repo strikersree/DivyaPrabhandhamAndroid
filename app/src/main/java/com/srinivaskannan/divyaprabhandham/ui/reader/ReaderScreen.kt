@@ -255,6 +255,26 @@ fun ReaderScreen(
             if (it is DragInteraction.Start) followDetached = true
         }
     }
+    // Follow your reading (KAN-68): the first pasuram card at least a third
+    // on screen. A third rather than a half, so a pasuram taller than twice
+    // the screen (large text) can still be the one. Read from the list's
+    // layout, so it only changes when a card crosses that line.
+    val topPasuramIndex by remember(stanzas, leadingRows) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            info.visibleItemsInfo.firstNotNullOfOrNull { item ->
+                val index = item.index - leadingRows
+                val stanza = stanzas.getOrNull(index) ?: return@firstNotNullOfOrNull null
+                if (stanza.isDescription || stanza.isHeading || stanza.isSalutation || stanza.isAdivaravu) {
+                    return@firstNotNullOfOrNull null
+                }
+                val shown = minOf(item.offset + item.size, info.viewportEndOffset) -
+                    maxOf(item.offset, info.viewportStartOffset)
+                index.takeIf { item.size > 0 && shown >= item.size * 0.35f }
+            }
+        }
+    }
+
     LaunchedEffect(followIndex, followDetached) {
         val index = followIndex ?: return@LaunchedEffect
         if (followDetached) return@LaunchedEffect
@@ -499,10 +519,11 @@ fun ReaderScreen(
                             work = work,
                             palette = palette,
                             accent = accent,
-                            follow = when (followIndex) {
-                                null -> FollowState.OFF
-                                stanza.index -> FollowState.CURRENT
-                                else -> FollowState.DIMMED
+                            follow = when {
+                                followIndex != null ->
+                                    if (followIndex == stanza.index) FollowState.CURRENT else FollowState.DIMMED
+                                appState.highlightOnScroll && topPasuramIndex == index -> FollowState.CURRENT
+                                else -> FollowState.OFF
                             },
                             onShowEssence = { essence ->
                                 essenceSheet = EssenceTarget(stanza.number, essence)
