@@ -74,7 +74,8 @@ data class CalendarPeriod(
     val approx: Boolean? = null,
 )
 
-/** What the Calendar tab lists: one kind for a day, one for a span. */
+/** What the Calendar tab lists: one kind for a day, one for a span, and one
+ *  for a day from the Pambu Panchangam update (KAN-75). */
 data class CalendarItem(
     val id: String,
     val event: CalendarEvent?,
@@ -86,18 +87,29 @@ data class CalendarItem(
      *  event that opens them; see [CalendarStore.items]. */
     val tamilMonth: String?,
     val tamilDay: Int?,
+    val panchangam: PanchangamEvent? = null,
 ) {
-    enum class Category { AZHWAR, ACHARYA, UTSAVAM }
+    enum class Category {
+        AZHWAR, ACHARYA, UTSAVAM,
+        FESTIVAL, EKADASI, POURNAMI, AMAVASAI, VRATHAM, TEMPLE, MUHURTHAM,
+    }
 
     val isPeriod: Boolean get() = period != null
-    val dataId: String get() = event?.id ?: period!!.id
-    val dataName: String get() = event?.name ?: period!!.name
+    /** The id the significance notes (KAN-60) are kept under. */
+    val dataId: String get() = event?.id ?: period?.id ?: panchangam!!.id
+    val dataName: String get() = event?.name ?: period?.name ?: panchangam!!.name
     val approx: Boolean get() = (event?.approx ?: period?.approx) == true
+    /** Listed when the day is opened, but not marked on the grid or week. */
+    val dayOnly: Boolean get() = panchangam?.dayOnly == true
 }
 
 object CalendarStore {
     var file: CalendarFile? by mutableStateOf(null)
         private set
+    /** The Pambu Panchangam update (KAN-75), with its days by date. */
+    var panchangam: PanchangamFile? by mutableStateOf(null)
+        private set
+    private var panchangamDays: Map<String, PanchangamDay> = emptyMap()
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -105,15 +117,32 @@ object CalendarStore {
      *  megabyte (each year also carries the star at every sunrise, for the
      *  month view), which takes a noticeable moment to parse. */
     suspend fun load(context: Context) {
+        CalendarPrefs.load(context)
         if (file != null) return
-        val decoded = withContext(Dispatchers.Default) {
-            runCatching {
-                context.assets.open("calendar.json").bufferedReader().use {
-                    json.decodeFromString(CalendarFile.serializer(), it.readText())
-                }
+        val (decoded, update) = withContext(Dispatchers.Default) {
+            fun <T> read(name: String, serializer: kotlinx.serialization.KSerializer<T>): T? = runCatching {
+                context.assets.open(name).bufferedReader().use { json.decodeFromString(serializer, it.readText()) }
             }.getOrNull()
+            read("calendar.json", CalendarFile.serializer()) to read("panchangam.json", PanchangamFile.serializer())
         }
-        if (file == null) file = decoded
+        if (file == null) {
+            panchangamDays = update?.days?.associateBy { it.date } ?: emptyMap()
+            panchangam = update
+            file = decoded
+        }
+    }
+
+    /** The day's tithi, star and yogam, on the days the update covers. */
+    fun panchangamDay(iso: String): PanchangamDay? = panchangamDays[iso]
+
+    fun category(e: PanchangamEvent): CalendarItem.Category = when (e.group.removeSuffix("More")) {
+        "ekadasi" -> CalendarItem.Category.EKADASI
+        "moon" -> if (e.tithi?.n == "Pournami") CalendarItem.Category.POURNAMI else CalendarItem.Category.AMAVASAI
+        "vratham" -> CalendarItem.Category.VRATHAM
+        "thirunakshatram" -> CalendarItem.Category.ACHARYA
+        "temple" -> CalendarItem.Category.TEMPLE
+        "muhurtham" -> CalendarItem.Category.MUHURTHAM
+        else -> CalendarItem.Category.FESTIVAL // festival, month
     }
 
     /** Not Srivaishnava observances, though the data carries them: the
@@ -122,10 +151,12 @@ object CalendarStore {
     val excludedIds = setOf("thiruvannamalai_deepam")
 
     /** Everything from [from] up to and including [to] (ISO days), in date
-     *  order. A period is included while any of its days fall in the range,
-     *  so one already under way still shows. */
+     *  order, that the reader has chosen to see ([CalendarPrefs]). A period is
+     *  included while any of its days fall in the range, so one already under
+     *  way still shows. */
     fun items(from: String, to: String): List<CalendarItem> {
         val file = file ?: return emptyList()
+        val groupDefaults = panchangam?.groups ?: emptyMap()
         val out = mutableListOf<CalendarItem>()
         for (year in file.years) {
             if ("${year.startYear + 1}-04-30" < from) continue
@@ -140,6 +171,7 @@ object CalendarStore {
                     "acharya" -> CalendarItem.Category.ACHARYA
                     else -> CalendarItem.Category.UTSAVAM
                 }
+                if (!CalendarPrefs.isOn(category.name.lowercase(), groupDefaults)) continue
                 out += CalendarItem("${e.id}-${year.startYear}", e, null, d, d, category, month, day)
             }
             for (p in year.periods) {
@@ -154,6 +186,12 @@ object CalendarStore {
                 out += CalendarItem("${p.id}-${year.startYear}", null, p, s, e,
                     CalendarItem.Category.UTSAVAM, month, day?.plus(1))
             }
+        }
+        for (e in panchangam?.events.orEmpty()) {
+            if (e.date < from || e.date > to) continue
+            if (!CalendarPrefs.isOn(e.group, groupDefaults)) continue
+            val t = tamilDate(e.date)
+            out += CalendarItem(e.id, null, null, e.date, e.date, category(e), t?.first, t?.second, panchangam = e)
         }
         return out.sortedWith(compareBy({ it.start }, { it.id }))
     }
@@ -171,7 +209,10 @@ object CalendarStore {
         return englishNames[id] ?: fallback
     }
 
-    fun name(item: CalendarItem, tamil: Boolean): String = name(item.dataId, item.dataName, tamil)
+    fun name(item: CalendarItem, tamil: Boolean): String {
+        item.panchangam?.let { return if (tamil) it.nameTa else it.name }
+        return name(item.dataId, item.dataName, tamil)
+    }
 
     /** "Karthigai – Margazhi": the Tamil months a Gregorian month spans. */
     fun tamilSpan(monthOf: LocalDate, english: Boolean): String? {
