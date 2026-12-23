@@ -3,6 +3,8 @@ package com.srinivaskannan.divyaprabhandham.ui.calendar
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.srinivaskannan.divyaprabhandham.data.Ui
@@ -65,12 +66,22 @@ private enum class Feed(val path: String, val title: Ui, val sub: Ui) {
     }
 }
 
+/** Opens Google's add-by-URL page in the browser. Left to Android, the Google
+ *  Calendar app takes the link, opens on the month and offers nothing. */
+private fun openInBrowser(context: Context, url: String) {
+    val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE)
+    val browser = context.packageManager.resolveActivity(web, PackageManager.MATCH_DEFAULT_ONLY)
+        ?.activityInfo?.packageName?.takeIf { it != "android" }
+    val open = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(Intent(open).setPackage(browser)) }
+        .recoverCatching { context.startActivity(open) }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarSubscribeScreen(onBack: () -> Unit) {
     val appState = LocalAppState.current
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     var copied by remember { mutableStateOf<Feed?>(null) }
     LaunchedEffect(copied) {
         if (copied != null) { delay(2000); copied = null }
@@ -108,7 +119,7 @@ fun CalendarSubscribeScreen(onBack: () -> Unit) {
                                     title = "Google Calendar",
                                     leading = Icons.Filled.Event,
                                     showChevron = false,
-                                    onClick = { runCatching { uriHandler.openUri(feed.google) } },
+                                    onClick = { openInBrowser(context, feed.google) },
                                 )
                                 HorizontalDivider(Modifier.padding(start = 58.dp))
                                 ListRow(
@@ -129,7 +140,7 @@ fun CalendarSubscribeScreen(onBack: () -> Unit) {
             }
             item {
                 Text(
-                    appState.ui(Ui.CALENDAR_NOTE),
+                    "${appState.ui(Ui.CALENDAR_NOTE)} ${appState.ui(Ui.CALENDAR_GOOGLE_NOTE)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),
