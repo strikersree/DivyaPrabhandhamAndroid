@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.srinivaskannan.divyaprabhandham.data.CalendarItem
+import com.srinivaskannan.divyaprabhandham.data.CalendarPrefs
 import com.srinivaskannan.divyaprabhandham.data.CalendarStore
 import com.srinivaskannan.divyaprabhandham.data.ObservanceNotes
 import com.srinivaskannan.divyaprabhandham.data.TamilCalendarNames
@@ -70,7 +71,7 @@ import java.util.Locale
  * days.
  */
 @Composable
-internal fun CalendarMonthView(today: String, accessory: @Composable () -> Unit) {
+internal fun CalendarMonthView(today: String, openSettings: () -> Unit, accessory: @Composable () -> Unit) {
     val appState = LocalAppState.current
     val english = appState.uiEnglish
     val haptics = LocalHapticFeedback.current
@@ -155,7 +156,11 @@ internal fun CalendarMonthView(today: String, accessory: @Composable () -> Unit)
             }
         }
         HorizontalDivider()
-        DayDetail(selectedDay)
+        // Sunrise, sunset, tithi, moon, star and yogam, and the day's
+        // observances with why they matter (KAN-60/75).
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) {
+            CalendarDayDetail(selectedDay, openSettings)
+        }
     }
 }
 
@@ -173,7 +178,7 @@ private fun MonthGrid(month: LocalDate, firstDay: DayOfWeek, today: String, sele
     val weeks = remember(month, firstDay) { weeks(month, firstDay) }
     val first = weeks.first().filterNotNull().first()
     val last = weeks.last().filterNotNull().last()
-    val items = remember(CalendarStore.file, first, last) { CalendarStore.items(first, last) }
+    val items = remember(CalendarStore.file, CalendarPrefs.version, first, last) { CalendarStore.items(first, last) }
     Column {
         weeks.forEachIndexed { w, week ->
             Row(Modifier.fillMaxWidth().height(RowHeight)) {
@@ -199,12 +204,13 @@ private fun DayCell(day: String, column: Int, items: List<CalendarItem>, today: 
     val weekend = date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY
     val tamil = CalendarStore.tamilDate(day)
     val events = items.filter { !it.isPeriod && it.start == day }
+    val marked = events.filter { !it.dayOnly }
     val period = items.firstOrNull { it.isPeriod && it.start <= day && day <= it.end }
     val accent = MaterialTheme.colorScheme.primary
     val label = buildList {
         add(calFormat(date, "EEEE, d MMMM", english))
         tamil?.let { add("${TamilCalendarNames.month(it.first, english)} ${it.second}") }
-        events.forEach { add(CalendarStore.name(it, tamilNames)) }
+        marked.forEach { add(CalendarStore.name(it, tamilNames)) }
         period?.let { add(CalendarStore.name(it, tamilNames)) }
     }.joinToString(", ")
 
@@ -263,14 +269,7 @@ private fun DayCell(day: String, column: Int, items: List<CalendarItem>, today: 
         // for a period that runs through the day, squared off where it
         // continues into the next or previous day so it reads as one span.
         Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            CalendarItem.Category.entries.filter { k -> events.any { it.category == k } }.forEach { k ->
-                val c = when (k) {
-                    CalendarItem.Category.AZHWAR -> accent
-                    CalendarItem.Category.ACHARYA -> AcharyaColor
-                    CalendarItem.Category.UTSAVAM -> UtsavamColor
-                }
-                Box(Modifier.size(6.dp).clip(CircleShape).background(c))
-            }
+            CalendarStyle.marked(marked).forEach { k -> CalendarStyle.Dot(k, 6.dp) }
         }
         if (period != null) {
             val startsHere = period.start == day || column == 0
@@ -285,67 +284,6 @@ private fun DayCell(day: String, column: Int, items: List<CalendarItem>, today: 
                     ))
                     .background(PeriodColor),
             )
-        }
-    }
-}
-
-/** The chosen day: its date, Tamil date and sunrise star, then each
- *  observance with why the day matters (KAN-60). */
-@Composable
-private fun androidx.compose.foundation.layout.ColumnScope.DayDetail(day: String) {
-    val context = LocalContext.current
-    val appState = LocalAppState.current
-    val english = appState.uiEnglish
-    val tamilNames = appState.scriptChoice == ScriptChoice.TAMIL
-    val items = remember(CalendarStore.file, day) { CalendarStore.items(day, day) }
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-            Text(calFormat(CalendarStore.date(day), "EEEE, d MMMM", english), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            // "Karthigai 17 · Bharani": the Tamil date and the star at sunrise.
-            val line = listOfNotNull(
-                CalendarStore.tamilDate(day)?.let { "${TamilCalendarNames.month(it.first, english)} ${it.second}" },
-                CalendarStore.sunriseStar(day)?.let { TamilCalendarNames.star(it, english) },
-            ).joinToString(" · ")
-            if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (items.isEmpty()) {
-            Text(
-                appState.ui(Ui.CAL_NOTHING_THIS_DAY),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-        }
-        items.forEachIndexed { i, item ->
-            val name = CalendarStore.name(item, tamilNames)
-            val title = if (item.category == CalendarItem.Category.UTSAVAM) name else "$name · ${appState.ui(Ui.THIRUNAKSHATRAM_LABEL)}"
-            val trailing = when {
-                item.isPeriod -> {
-                    val p = item.period!!
-                    if (p.start != null && p.end != null)
-                        "${calFormat(CalendarStore.date(p.start), "d MMM", english)} – ${calFormat(CalendarStore.date(p.end), "d MMM", english)}"
-                    else ""
-                }
-                item.approx -> appState.ui(Ui.CAL_APPROX)
-                else -> ""
-            }
-            val about = remember(item.dataId, english) { ObservanceNotes.about(context, item.dataId, english) }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.padding(top = 6.dp).size(12.dp).clip(CircleShape).background(categoryColor(item)))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                        if (trailing.isNotEmpty()) {
-                            Spacer(Modifier.width(8.dp))
-                            Text(trailing, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    if (about != null) {
-                        Text(about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            if (i < items.lastIndex) HorizontalDivider(Modifier.padding(start = 44.dp))
         }
     }
 }

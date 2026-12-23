@@ -12,6 +12,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!--
+      Calendar sunrise and sunset for the reader's own town (KAN-75). Coarse
+      only, asked for only when the reader chooses "Use my location"; one fix
+      is taken and kept rounded to about a kilometre.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <!-- Daily reading reminders (API 33+ asks at runtime). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Re-arm reminders after a reboot. -->
