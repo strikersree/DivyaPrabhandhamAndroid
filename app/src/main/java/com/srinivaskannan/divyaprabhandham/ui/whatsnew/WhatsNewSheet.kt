@@ -11,7 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.TempleHindu
+import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,10 +40,10 @@ import kotlinx.coroutines.launch
  * [VERSION] names the content, not the build, so a bug-fix release with the
  * same list does not show it again. Raise it, and rewrite [features], for the
  * next release with something new to tell. Mirrors iOS's WhatsNewView, less
- * the new Search, which Android already covers with Ask.
+ * the dawn notification, which Android does not have.
  */
 object WhatsNew {
-    const val VERSION = "2.0"
+    const val VERSION = "2.1"
 
     class Feature(
         val icon: ImageVector,
@@ -54,28 +54,28 @@ object WhatsNew {
     /** Tamil first, English second, as in UiText. */
     val features = listOf(
         Feature(
-            Icons.Filled.WbTwilight,
-            "மார்கழி காலைகள்" to "Margazhi mornings",
-            "மார்கழியின் ஒவ்வொரு நாளும் காலை 6 மணிக்கு அன்றைய திருப்பாவைப் பாசுரம் அறிவிப்பாக வரும். தொட்டால் படிக்கலாம்." to
-                "At 6 AM on each day of Margazhi, the day's Thiruppavai pasuram arrives as a notification. Tap it to read.",
+            Icons.Filled.CalendarMonth,
+            "நாட்காட்டியில் பஞ்சாங்கம்" to "Panchangam in the Calendar",
+            "2027 ஏப்ரல் 14 வரை ஒவ்வொரு நாளுக்கும் திதி, நட்சத்திரம், யோகம், விசேஷங்கள். புதிய வாரப் பார்வையில் தமிழ்த் தேதியும் நிலவின் வடிவமும். ஒரு நாளைத் தொட்டு விவரங்களைப் பாருங்கள்." to
+                "Tithi, star, yogam and observances for each day until 14 April 2027. The new week view shows the Tamil date and the moon's shape. Tap a day for its details.",
         ),
         Feature(
-            Icons.Filled.CalendarMonth,
-            "புதிய நாட்காட்டி" to "New Calendar tab",
-            "ஆழ்வார், ஆசார்யர் திருநக்ஷத்திரங்கள், உற்சவங்கள், அனத்யயன காலம் — பட்டியலாகவோ தமிழ்த் தேதிகளுடன் மாதமாகவோ. ஒரு நாளைத் தொட்டு அதன் சிறப்பை அறியுங்கள்; Google Calendar-இலும் சேர்க்கலாம்." to
-                "Thirunakshatrams of the Azhwars and Acharyas, festivals and Anadhyayana Kaalam, as a list or a month with Tamil dates. Tap a day to learn its significance, or add them to Google Calendar.",
+            Icons.Filled.WbTwilight,
+            "சூரிய உதயம், அஸ்தமனம்" to "Sunrise and sunset",
+            "உங்கள் ஊருக்கோ தஞ்சாவூருக்கோ, ஒவ்வொரு நாளின் விவரங்களிலும். இடத்தை நாட்காட்டி அமைப்புகளில் மாற்றலாம்." to
+                "For your town or for Thanjavur, in each day's details. Change the place in Calendar settings.",
         ),
         Feature(
             Icons.Filled.AutoStories,
-            "அனத்யயன காலம்" to "Anadhyayana Kaalam",
-            "அனத்யயன காலத்தில், முகப்பில் உள்ள பட்டை பொதுத் தனியன்களைத் திறக்கும்." to
-                "During Anadhyayana Kaalam, a banner on Home opens Podhu Thaniyangal.",
+            "வாசிப்புடன் தொடர்" to "Follow your reading",
+            "நீங்கள் படிக்கும் பாசுரம், நகர்த்தும்போது ஒளிர்ந்து காட்டப்படும். அமைப்புகளில் நிறுத்தலாம்." to
+                "The pasuram you are reading is highlighted as you scroll. You can switch it off in Settings.",
         ),
         Feature(
-            Icons.Filled.TempleHindu,
-            "முகப்பில் திவ்ய தேசங்கள்" to "Divya Desams on Home",
-            "திவ்ய தேசங்கள் இப்போது முகப்பில் ஓர் அட்டையாக; கீழ்ப் பட்டியில் அதன் இடத்தை நாட்காட்டி பெறுகிறது." to
-                "Divya Desams now open from a card on Home, making room for the Calendar in the bottom bar.",
+            Icons.Filled.Spellcheck,
+            "பாசுரத் திருத்தங்கள்" to "Corrected text",
+            "திருப்பாவை, திருவாய்மொழி உட்படப் பாசுரங்களில் சுமார் 70 எழுத்துத் திருத்தங்கள். பிழைகளைத் தெரிவித்த அனைவருக்கும் நன்றி." to
+                "About 70 corrections to the pasurams, including Thiruppavai and Thiruvaimozhi. Thank you to everyone who wrote to us.",
         ),
     )
 }
