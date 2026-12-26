@@ -45,6 +45,11 @@
       than bouncing the listener into a browser tab.
     -->
     <queries>
+        <!-- The other three apps, to ask whether an ad-free bundle was bought in
+             one of them (KAN-103, suite/SuiteBundle.kt). -->
+        <package android:name="com.srinivaskannan.desikasthothram" />
+        <package android:name="com.srinivaskannan.divyadesam" />
+        <package android:name="com.srinivaskannan.panniruthirumurai" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -224,5 +229,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Tells the other three apps which ad-free bundles were bought in this
+             one (KAN-103). Exported because they are separate apps; SuiteProvider
+             checks who is asking, by package name and signing certificate. In a
+             process of its own so that being asked doesn't start the whole app. -->
+        <provider
+            android:name=".suite.SuiteProvider"
+            android:authorities="${applicationId}.suite"
+            android:exported="true"
+            android:process=":suite"
+            tools:ignore="ExportedContentProvider" />
     </application>
 </manifest>

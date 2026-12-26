@@ -14,6 +14,7 @@ import com.srinivaskannan.divyaprabhandham.notify.ReminderScheduler
 import com.srinivaskannan.divyaprabhandham.notify.StreakReminder
 import com.srinivaskannan.divyaprabhandham.prefs.AppState
 import com.srinivaskannan.divyaprabhandham.prefs.ReadingLog
+import com.srinivaskannan.divyaprabhandham.suite.SuiteEntitlements
 import com.srinivaskannan.divyaprabhandham.sync.GoogleSyncManager
 import com.srinivaskannan.divyaprabhandham.widget.WidgetBridge
 import kotlinx.coroutines.CoroutineScope
@@ -70,7 +71,8 @@ class DivyaPrabhandhamApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // The media-session listener lives in a process of its own (see the
-        // manifest) which the system keeps running. None of this is for it.
+        // manifest) which the system keeps running, and so does the answer to
+        // the other apps about bundles. None of this is for them.
         if (!isMainProcess()) return
         ReadingLog.init(this)
         ReminderScheduler.ensureChannel(this)
@@ -86,6 +88,9 @@ class DivyaPrabhandhamApp : Application() {
             val state = AppState.create(this, scope)
             val repo = PrabandhamRepository.load(this)
             val syncManager = GoogleSyncManager(this, scope)
+
+            val suite = SuiteEntitlements(this)
+            state.suite = suite
 
             state.noteLaunch()
 
@@ -105,7 +110,7 @@ class DivyaPrabhandhamApp : Application() {
                 appState = state,
                 repository = repo,
                 sync = syncManager,
-                tipJar = TipJar(this, state),
+                tipJar = TipJar(this, state, suite),
             )
         } catch (cancellation: kotlinx.coroutines.CancellationException) {
             throw cancellation

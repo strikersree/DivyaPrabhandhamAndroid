@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Block
@@ -54,6 +56,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,6 +79,7 @@ import androidx.compose.ui.unit.sp
 import com.srinivaskannan.divyaprabhandham.ads.AdBanner
 import com.srinivaskannan.divyaprabhandham.ads.AdConfig
 import com.srinivaskannan.divyaprabhandham.ads.AdFreeOfferDialog
+import com.srinivaskannan.divyaprabhandham.ads.TipJarBundleSheet
 import com.srinivaskannan.divyaprabhandham.billing.TipJar
 import com.srinivaskannan.divyaprabhandham.data.Division
 import com.srinivaskannan.divyaprabhandham.data.TamilProsody
@@ -90,6 +94,10 @@ import com.srinivaskannan.divyaprabhandham.prefs.ReminderTime
 import com.srinivaskannan.divyaprabhandham.prefs.ScriptChoice
 import com.srinivaskannan.divyaprabhandham.prefs.UiLanguage
 import com.srinivaskannan.divyaprabhandham.prefs.WidgetAayiram
+import com.srinivaskannan.divyaprabhandham.suite.BundleText
+import com.srinivaskannan.divyaprabhandham.suite.SuiteBundle
+import com.srinivaskannan.divyaprabhandham.suite.addToWhatIsOwned
+import com.srinivaskannan.divyaprabhandham.suite.fromPrice
 import com.srinivaskannan.divyaprabhandham.sync.GoogleSyncManager
 import com.srinivaskannan.divyaprabhandham.sync.SyncStatus
 import com.srinivaskannan.divyaprabhandham.ui.components.BackButton
@@ -100,6 +108,7 @@ import com.srinivaskannan.divyaprabhandham.ui.components.PlayerAccessDialog
 import com.srinivaskannan.divyaprabhandham.ui.theme.LocalAppState
 import com.srinivaskannan.divyaprabhandham.ui.theme.color
 import com.srinivaskannan.divyaprabhandham.ui.theme.supportsDynamicColor
+import kotlinx.coroutines.launch
 
 /**
  * Settings, as a master list with detail panes.
@@ -288,6 +297,7 @@ private fun RootList(
             )
         }
     }
+    BundleRows(appState, tipJar)
     // The Play listing is where an update is actually taken, and it is also
     // the honest answer to "am I on the newest one?" -- Play says so on the
     // page. The automatic check (see update/InAppUpdate.kt) is the reminder;
@@ -391,6 +401,52 @@ private fun openPlayListing(context: Context) {
     runCatching { context.startActivity(play) }.onFailure {
         runCatching { context.startActivity(web) }
     }
+}
+
+/**
+ * The ad-free bundles and Restore purchases (KAN-103). The bundles are offered to an
+ * ad-free reader too, since owning this app's unlock still leaves ads in the others,
+ * but not once nothing sold here would add anything.
+ */
+@Composable
+private fun BundleRows(appState: AppState, tipJar: TipJar) {
+    val tamil = !appState.uiEnglish
+    val offers = tipJar.bundleOffers
+    var showBundles by remember { mutableStateOf(false) }
+    var restoring by remember { mutableStateOf(false) }
+    var restored by remember { mutableStateOf<Boolean?>(null) }
+    val scope = rememberCoroutineScope()
+
+    if (offers.addToWhatIsOwned(tipJar.suite.owned)) {
+        ListRow(
+            title = BundleText.rowTitle(tamil),
+            subtitle = offers.joinToString(" · ") { it.title },
+            leading = Icons.Filled.Layers,
+            trailingText = offers.fromPrice(tamil),
+            onClick = { showBundles = true },
+        )
+    }
+    ListRow(
+        title = BundleText.restore(tamil),
+        subtitle = when (restored) {
+            true -> BundleText.restored(tamil)
+            false -> SuiteBundle.restoreHint(tamil)
+            null -> null
+        },
+        leading = Icons.Filled.Restore,
+        showChevron = false,
+        onClick = {
+            if (!restoring) {
+                restoring = true
+                restored = null
+                scope.launch {
+                    restored = tipJar.restore()
+                    restoring = false
+                }
+            }
+        },
+    )
+    if (showBundles) TipJarBundleSheet(tipJar, onDismiss = { showBundles = false })
 }
 
 @Composable

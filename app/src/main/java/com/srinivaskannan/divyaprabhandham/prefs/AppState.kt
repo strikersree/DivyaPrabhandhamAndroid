@@ -16,6 +16,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.srinivaskannan.divyaprabhandham.data.Ui
 import com.srinivaskannan.divyaprabhandham.data.UiText
+import com.srinivaskannan.divyaprabhandham.suite.SuiteEntitlements
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -301,8 +302,14 @@ class AppState private constructor(
 
     /** True if ads should be hidden everywhere: bought the dedicated unlock,
      *  or tipped at any point (grandfathered in — someone who's already
-     *  supported the app directly shouldn't also see ads). */
-    val isAdFree: Boolean get() = isSupporter || adFreePurchasedAt != null
+     *  supported the app directly shouldn't also see ads), or bought a bundle
+     *  that covers this app in any of the four. */
+    val isAdFree: Boolean
+        get() = isSupporter || adFreePurchasedAt != null || suite?.coversThisApp == true
+
+    /** The ad-free bundles, bought here or in one of the other apps (KAN-103).
+     *  Set once at startup, before anything reads [isAdFree]. */
+    var suite: SuiteEntitlements? = null
 
     /**
      * Whether to show the ad-free upsell right now, after returning from a

@@ -32,6 +32,9 @@ android {
         }
     }
 
+    // Play Billing calls TextUtils when it reads a product; SuiteOfferTest needs one.
+    testOptions { unitTests.isReturnDefaultValues = true }
+
     // The bundled corpus is ~5.7 MB of JSON. Leaving it uncompressed costs
     // download size but removes the inflate step from cold start, which is
     // the slowest part of loading 3,884 verses. Compressed is the better

@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Debug builds ask debug builds about bundles (KAN-103). -->
+    <queries>
+        <package android:name="com.srinivaskannan.desikasthothram.debug" />
+        <package android:name="com.srinivaskannan.divyadesam.debug" />
+        <package android:name="com.srinivaskannan.panniruthirumurai.debug" />
+    </queries>
+
     <!--
       Debug-only test screen for the remote-control pill: what Amazon Music's
       media session reports and accepts. See

@@ -42,6 +42,7 @@ import com.srinivaskannan.divyaprabhandham.ui.theme.DivyaPrabhandhamTheme
 import com.srinivaskannan.divyaprabhandham.update.InAppUpdate
 import com.srinivaskannan.divyaprabhandham.update.UpdateRestartBar
 import com.srinivaskannan.divyaprabhandham.update.createAppUpdateManager
+import kotlinx.coroutines.launch
 
 /**
  * The single activity.
@@ -228,9 +229,15 @@ class MainActivity : ComponentActivity() {
                     // DisposableEffect, not LaunchedEffect: the observer has to
                     // come back off again.
                     val lifecycleOwner = LocalLifecycleOwner.current
+                    val suiteScope = rememberCoroutineScope()
                     DisposableEffect(lifecycleOwner) {
                         val observer = LifecycleEventObserver { _, event ->
-                            if (event == Lifecycle.Event.ON_RESUME) sync.pull(appState)
+                            if (event == Lifecycle.Event.ON_RESUME) {
+                                sync.pull(appState)
+                                // A bundle bought (or refunded) in one of the other
+                                // apps since this one was last in front (KAN-103).
+                                suiteScope.launch { startup.tipJar.suite.askOtherApps() }
+                            }
                         }
                         lifecycleOwner.lifecycle.addObserver(observer)
                         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }

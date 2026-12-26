@@ -2,8 +2,12 @@
 <data-extraction-rules>
     <cloud-backup>
         <include domain="file" path="datastore/" />
+        <!-- Bundles bought in the other apps; this app's own come from Play. -->
+        <include domain="file" path="suite/bought_elsewhere.txt" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="datastore/" />
+        <!-- Bundles bought in the other apps; this app's own come from Play. -->
+        <include domain="file" path="suite/bought_elsewhere.txt" />
     </device-transfer>
 </data-extraction-rules>

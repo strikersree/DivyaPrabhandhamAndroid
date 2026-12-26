@@ -18,7 +18,12 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.srinivaskannan.divyaprabhandham.prefs.AppState
+import com.srinivaskannan.divyaprabhandham.suite.BundleOffer
+import com.srinivaskannan.divyaprabhandham.suite.SuiteBundle
+import com.srinivaskannan.divyaprabhandham.suite.SuiteEntitlements
 import java.lang.ref.WeakReference
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** One tip tier, as Play reports it. */
 data class TipProduct(
@@ -53,13 +58,21 @@ data class TipProduct(
  * [products] and [adFreeProduct] stay empty/null and the relevant screens
  * say so rather than showing dead buttons.
  */
-class TipJar(context: Context, private val appState: AppState) {
+class TipJar(context: Context, private val appState: AppState, val suite: SuiteEntitlements) {
 
     var products by mutableStateOf<List<TipProduct>>(emptyList())
         private set
 
     var adFreeProduct by mutableStateOf<TipProduct?>(null)
         private set
+
+    /** The ad-free bundles Play has for sale here (KAN-103), bigger first. */
+    val bundleOffers: List<BundleOffer>
+        get() = bundleDetails.mapNotNull { (bundle, product) -> bundle.forSale(product, boughtRemoveAds) }
+    private var bundleDetails by mutableStateOf<Map<SuiteBundle, ProductDetails>>(emptyMap())
+
+    /** Play lists this app's own ad-free unlock as bought, so a bundle costs less (KAN-104). */
+    private var boughtRemoveAds by mutableStateOf(false)
 
     private var activityRef: WeakReference<Activity>? = null
 
@@ -132,6 +145,10 @@ class TipJar(context: Context, private val appState: AppState) {
                 // Cheapest first, so the smallest gesture is the easiest one.
                 .sortedBy { TIP_PRODUCT_IDS.indexOf(it.id) }
             adFreeProduct = fetched.find { it.id == AD_FREE_PRODUCT_ID }
+
+            bundleDetails = SuiteBundle.offeredIn(suite.app).mapNotNull { bundle ->
+                queryResult.productDetailsList.find { it.productId == bundle.productId }?.let { bundle to it }
+            }.toMap()
         }
     }
 
@@ -142,23 +159,52 @@ class TipJar(context: Context, private val appState: AppState) {
      * unacknowledged one-time purchase is auto-refunded by Play after three
      * days, so this matters, not just tidiness).
      */
-    private fun queryExistingPurchases() {
+    private fun queryExistingPurchases(onDone: () -> Unit = {}) {
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
         client.queryPurchasesAsync(params) { result, purchases ->
-            if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
-            purchases.forEach { handlePurchase(it) }
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                purchases.forEach { handlePurchase(it) }
+                // A definite answer: a bundle it no longer lists was refunded.
+                val bought = purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                    .flatMap { it.products }
+                suite.setBoughtHere(bought.mapNotNull(SuiteBundle::of).toSet())
+                boughtRemoveAds = AD_FREE_PRODUCT_ID in bought
+            }
+            onDone()
         }
     }
 
-    fun purchase(product: TipProduct) {
+    /**
+     * Restore purchases: asks Play what was bought here and the other three apps what
+     * was bought in them. True when this app is ad-free afterwards.
+     */
+    suspend fun restore(): Boolean {
+        if (client.isReady) {
+            suspendCancellableCoroutine { waiting ->
+                queryExistingPurchases { if (waiting.isActive) waiting.resume(Unit) }
+            }
+        }
+        suite.askOtherApps()
+        return appState.isAdFree
+    }
+
+    fun purchase(product: TipProduct) = launchPurchase(product.details)
+
+    fun purchase(bundle: SuiteBundle) {
+        val product = bundleDetails[bundle] ?: return
+        launchPurchase(product, bundle.forSale(product, boughtRemoveAds)?.offerToken)
+    }
+
+    private fun launchPurchase(details: ProductDetails, offerToken: String? = null) {
         val activity = activityRef?.get() ?: return
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(product.details)
+                        .setProductDetails(details)
+                        .apply { offerToken?.let(::setOfferToken) }
                         .build(),
                 ),
             )
@@ -170,12 +216,14 @@ class TipJar(context: Context, private val appState: AppState) {
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
         if (AD_FREE_PRODUCT_ID in purchase.products) {
             appState.recordAdFreePurchase()
-            if (!purchase.isAcknowledged) {
-                val params = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.purchaseToken)
-                    .build()
-                client.acknowledgePurchase(params) { _ -> }
-            }
+            boughtRemoveAds = true
+            acknowledge(purchase)
+            return
+        }
+        val bundles = purchase.products.mapNotNull(SuiteBundle::of)
+        if (bundles.isNotEmpty()) {
+            bundles.forEach(suite::addBoughtHere)
+            acknowledge(purchase)
             return
         }
         // Only a tip may be consumed. Anything else is a product a newer version of
@@ -189,6 +237,15 @@ class TipJar(context: Context, private val appState: AppState) {
         client.consumeAsync(params) { _, _ -> }
     }
 
+    /** Bought for good, so never consumed. Play refunds what isn't acknowledged in three days. */
+    private fun acknowledge(purchase: Purchase) {
+        if (purchase.isAcknowledged) return
+        val params = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+        client.acknowledgePurchase(params) { _ -> }
+    }
+
     companion object {
         private val TIP_PRODUCT_IDS = listOf(
             "tip_small",
@@ -196,6 +253,6 @@ class TipJar(context: Context, private val appState: AppState) {
             "tip_garland",
         )
         const val AD_FREE_PRODUCT_ID = "ad_free_unlock"
-        private val ALL_PRODUCT_IDS = TIP_PRODUCT_IDS + AD_FREE_PRODUCT_ID
+        private val ALL_PRODUCT_IDS = TIP_PRODUCT_IDS + AD_FREE_PRODUCT_ID + SuiteBundle.entries.map { it.productId }
     }
 }
