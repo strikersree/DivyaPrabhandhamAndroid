@@ -178,6 +178,9 @@ class TipJar(context: Context, private val appState: AppState) {
             }
             return
         }
+        // Only a tip may be consumed. Anything else is a product a newer version of
+        // the app sells, and consuming it would throw away what someone paid for.
+        if (purchase.products.none { it in TIP_PRODUCT_IDS }) return
         appState.recordTip()
         // Consume it, so the same tier can be given again later.
         val params = ConsumeParams.newBuilder()

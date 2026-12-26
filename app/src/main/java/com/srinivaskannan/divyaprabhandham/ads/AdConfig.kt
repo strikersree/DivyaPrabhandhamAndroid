@@ -15,11 +15,8 @@ object AdConfig {
      * The AdMob application id, which also goes in AndroidManifest.xml as
      * the com.google.android.gms.ads.APPLICATION_ID meta-data — the SDK
      * reads it from there, not from here, but keeping it alongside the unit
-     * ids makes the pairing obvious. Currently Google's own published
-     * SAMPLE_APP_ID (safe: it only ever serves test ads) until this app is
-     * registered in the AdMob console under the same publisher account
-     * already used on iOS (pub-1293877078722383) and given its own
-     * Android-specific app id.
+     * ids makes the pairing obvious. This is the Android app's own id, under
+     * the publisher account also used on iOS (pub-1293877078722383).
      */
     const val APPLICATION_ID = "ca-app-pub-1293877078722383~2192761443"
 
