@@ -172,6 +172,11 @@
             android:name=".notify.MargazhiReminderReceiver"
             android:exported="false" />
 
+        <!-- Shows the day's panchangam half an hour before sunrise (KAN-105). -->
+        <receiver
+            android:name=".notify.DawnReminderReceiver"
+            android:exported="false" />
+
         <!-- Fires the sparse tip-jar nudge, for someone who has been away. -->
         <receiver
             android:name=".notify.SupportReminderReceiver"

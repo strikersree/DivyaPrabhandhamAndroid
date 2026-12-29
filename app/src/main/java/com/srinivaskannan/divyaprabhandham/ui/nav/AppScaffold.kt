@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -126,6 +127,7 @@ private fun NavigationShell(
     // handled here rather than in the activity so they land on the same
     // NavController the rest of the app uses, and so Back from a deep-linked
     // verse returns into the app instead of leaving it.
+    var calendarDay by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(deepLink) {
         when (deepLink) {
             null -> Unit
@@ -141,6 +143,13 @@ private fun NavigationShell(
                 if (repository.section(deepLink.sectionId) != null) {
                     openSection(deepLink.sectionId, deepLink.stanzaKey)
                 }
+                onDeepLinkHandled()
+            }
+            is DeepLink.CalendarDay -> {
+                navController.switchTopLevel(TopLevel.CALENDAR)
+                // The tab comes back as it was left; close its subscribe screen.
+                navController.popBackStack(Routes.CALENDAR, inclusive = false)
+                calendarDay = deepLink.day
                 onDeepLinkHandled()
             }
             is DeepLink.TipJar -> {
@@ -266,7 +275,11 @@ private fun NavigationShell(
                     }
 
                     composable(Routes.CALENDAR) {
-                        CalendarScreen(onOpenSubscribe = { navController.navigate(Routes.CALENDAR_SUBSCRIBE) })
+                        CalendarScreen(
+                            onOpenSubscribe = { navController.navigate(Routes.CALENDAR_SUBSCRIBE) },
+                            openDay = calendarDay,
+                            onDayClosed = { calendarDay = null },
+                        )
                     }
 
                     composable(Routes.CALENDAR_SUBSCRIBE) {
@@ -430,4 +443,6 @@ sealed interface DeepLink {
     data object Resume : DeepLink
     data object TipJar : DeepLink
     data class OpenVerse(val sectionId: String, val stanzaKey: String?) : DeepLink
+    /** A day in the Calendar, "2027-01-01", from the dawn notification. */
+    data class CalendarDay(val day: String) : DeepLink
 }

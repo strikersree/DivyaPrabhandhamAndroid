@@ -297,6 +297,9 @@ enum class Ui {
     MARGAZHI_REMINDER,
     MARGAZHI_REMINDER_FOOTER,
     MARGAZHI_NOTIFY_TITLE,
+    DAWN_REMINDER,
+    DAWN_REMINDER_FOOTER,
+    DAWN_SUN_LINE,
 
     // The Calendar tab (KAN-55/56/60/16, ported from iOS 2.0)
     CALENDAR,
@@ -793,6 +796,9 @@ object UiText {
         Ui.MARGAZHI_REMINDER to ("மார்கழி: இன்றைய திருப்பாவை" to "Margazhi: today's Thiruppavai"),
         Ui.MARGAZHI_REMINDER_FOOTER to ("மார்கழி மாதம் முழுவதும் (டிசம்பர் 16 – ஜனவரி 14) காலை 6 மணிக்கு அன்றைய திருப்பாவைப் பாசுரம். தொட்டால் அந்தப் பாசுரம் திறக்கும்." to "Through Margazhi (16 December – 14 January), the day's Thiruppavai pasuram at 6 AM. Tap it to open the pasuram."),
         Ui.MARGAZHI_NOTIFY_TITLE to ("மார்கழி %d · திருப்பாவை %d" to "Margazhi day %d · Thiruppavai %d"),
+        Ui.DAWN_REMINDER to ("இன்றைய பஞ்சாங்கம்" to "Today's panchangam"),
+        Ui.DAWN_REMINDER_FOOTER to ("ஒவ்வொரு நாளும் சூரிய உதயத்துக்குச் சுமார் அரை மணி நேரம் முன், அன்றைய சூரிய உதயம், அஸ்தமனம், திதி, நட்சத்திரம், யோகம் மற்றும் விசேஷங்கள். நேரங்கள் நாட்காட்டி அமைப்புகளில் தேர்ந்த இடத்துக்கானவை." to "About half an hour before sunrise each day: that day's sunrise, sunset, tithi, star, yogam and observances, for the place chosen in Calendar settings."),
+        Ui.DAWN_SUN_LINE to ("உதயம் %s · அஸ்தமனம் %s" to "Sunrise %s · Sunset %s"),
         Ui.STREAK_REMINDER to ("தொடர் நினைவூட்டல்" to "Streak reminder"),
         Ui.STREAK_REMINDER_FOOTER to ("இன்று 2 நிமிடம் படிக்காவிட்டால், நாள் முடிய 3 மணி நேரம் முன் (இரவு 9 மணிக்கு) நள்ளிரவு வரையிலான கவுண்ட்டவுனுடன் நினைவூட்டும்." to "If you haven't read for 2 minutes today, a reminder with a countdown to midnight arrives 3 hours before the day ends, at 9 PM."),
         Ui.STREAK_NOTIFY_BODY to ("தொடரைக் காக்க ஒரு பாசுரத்தை 2 நிமிடம் படியுங்கள்." to "Read a pasuram for 2 minutes to keep it going."),

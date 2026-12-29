@@ -206,6 +206,11 @@ class AppState private constructor(
     var margazhiNotificationsEnabled: Boolean by mutableStateOf(snapshot.margazhiNotificationsEnabled)
         private set
 
+    /** The day's panchangam half an hour before sunrise (KAN-105). On by
+     *  default; it still needs notification permission. */
+    var dawnNotificationsEnabled: Boolean by mutableStateOf(snapshot.dawnNotificationsEnabled)
+        private set
+
     /** Set once notification permission has been asked for Margazhi, so the
      *  request is never repeated. */
     var margazhiPermissionAsked: Boolean by mutableStateOf(snapshot.margazhiPermissionAsked)
@@ -706,6 +711,11 @@ class AppState private constructor(
         persist { it[Keys.MARGAZHI_NOTIFY] = value }
     }
 
+    fun updateDawnNotificationsEnabled(value: Boolean) {
+        dawnNotificationsEnabled = value
+        persist { it[Keys.DAWN_NOTIFY] = value }
+    }
+
     fun noteMargazhiPermissionAsked() {
         margazhiPermissionAsked = true
         persist { it[Keys.MARGAZHI_ASKED] = true }
@@ -815,6 +825,7 @@ class AppState private constructor(
         val reminderTimes: List<ReminderTime>,
         val streakRemindersEnabled: Boolean,
         val margazhiNotificationsEnabled: Boolean,
+        val dawnNotificationsEnabled: Boolean,
         val margazhiPermissionAsked: Boolean,
         val whatsNewSeenVersion: String?,
         val widgetAayiram: WidgetAayiram,
@@ -852,6 +863,7 @@ class AppState private constructor(
         val NOTIFY_TIMES = stringPreferencesKey("dp.notifyTimes")
         val STREAK_REMINDERS = booleanPreferencesKey("dp.streakReminders")
         val MARGAZHI_NOTIFY = booleanPreferencesKey("dp.margazhiNotify")
+        val DAWN_NOTIFY = booleanPreferencesKey("dp.dawnNotify")
         val MARGAZHI_ASKED = booleanPreferencesKey("dp.margazhiPermissionAsked")
         val WHATS_NEW_SEEN = stringPreferencesKey("dp.whatsNewSeenVersion")
         val WIDGET_AAYIRAM = stringPreferencesKey("dp.widgetAayiram")
@@ -959,6 +971,7 @@ class AppState private constructor(
                 } ?: emptyList(),
                 streakRemindersEnabled = prefs[Keys.STREAK_REMINDERS] ?: true,
                 margazhiNotificationsEnabled = prefs[Keys.MARGAZHI_NOTIFY] ?: true,
+                dawnNotificationsEnabled = prefs[Keys.DAWN_NOTIFY] ?: true,
                 margazhiPermissionAsked = prefs[Keys.MARGAZHI_ASKED] ?: false,
                 whatsNewSeenVersion = prefs[Keys.WHATS_NEW_SEEN],
                 widgetAayiram = WidgetAayiram.from(prefs[Keys.WIDGET_AAYIRAM]),

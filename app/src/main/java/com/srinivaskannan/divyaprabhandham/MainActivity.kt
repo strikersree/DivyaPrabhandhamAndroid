@@ -158,6 +158,11 @@ class MainActivity : ComponentActivity() {
                         com.srinivaskannan.divyaprabhandham.notify.ReminderScheduler
                             .reschedule(this@MainActivity, appState)
                     }
+                    // The dawn notification follows the sunrise place (KAN-105).
+                    val sunPlace = com.srinivaskannan.divyaprabhandham.data.SunPlace
+                    LaunchedEffect(sunPlace.place) {
+                        com.srinivaskannan.divyaprabhandham.notify.DawnReminder.schedule(this@MainActivity, appState)
+                    }
                     // Someone never asked for notification permission is asked
                     // once, from a week before Margazhi until it ends, and never
                     // over the welcome screens. Settings keeps the switch.
@@ -286,6 +291,7 @@ class MainActivity : ComponentActivity() {
                                 // opens after an update (KAN-67).
                                 if (appState.whatsNewDue) {
                                     com.srinivaskannan.divyaprabhandham.ui.whatsnew.WhatsNewSheet(
+                                        bundlesOnSale = startup.tipJar.bundleOffers.isNotEmpty(),
                                         onDismiss = { appState.noteWhatsNewSeen() },
                                     )
                                 }
@@ -326,6 +332,7 @@ class MainActivity : ComponentActivity() {
      *   divyaprabhandham://resume
      *   divyaprabhandham://open?section=<id>&key=<stanzaKey>
      *   divyaprabhandham://tipjar
+     *   divyaprabhandham://calendar?day=<2027-01-01>
      */
     private fun parseDeepLink(intent: Intent?): DeepLink? {
         val uri: Uri = intent?.data ?: return null
@@ -333,6 +340,7 @@ class MainActivity : ComponentActivity() {
         return when (uri.host) {
             "resume" -> DeepLink.Resume
             "tipjar" -> DeepLink.TipJar
+            "calendar" -> DeepLink.CalendarDay(uri.getQueryParameter("day") ?: return null)
             "open" -> {
                 val section = uri.getQueryParameter("section") ?: return null
                 DeepLink.OpenVerse(section, uri.getQueryParameter("key"))

@@ -267,7 +267,7 @@ private fun DateBadge(day: String, isToday: Boolean, english: Boolean) {
  *  sunrise place is tapped. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CalendarDaySheet(day: String, onDismiss: () -> Unit) {
+internal fun CalendarDaySheet(day: String, onDismiss: () -> Unit) {
     val appState = LocalAppState.current
     var options by remember { mutableStateOf(false) }
     // Opened in full, so the day's observances aren't left below the fold.

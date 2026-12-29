@@ -66,6 +66,7 @@ import com.srinivaskannan.divyaprabhandham.data.SunPlace
 import com.srinivaskannan.divyaprabhandham.data.SunTimes
 import com.srinivaskannan.divyaprabhandham.data.TamilCalendarNames
 import com.srinivaskannan.divyaprabhandham.data.Ui
+import com.srinivaskannan.divyaprabhandham.data.UiText
 import com.srinivaskannan.divyaprabhandham.prefs.AppState
 import com.srinivaskannan.divyaprabhandham.prefs.ScriptChoice
 import com.srinivaskannan.divyaprabhandham.ui.theme.LocalAppState
@@ -262,18 +263,16 @@ private fun PanchangamGrid(day: String, p: PanchangamDay) {
         GridLine(appState.ui(Ui.TITHI_LABEL), labelWidth) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (elongation != null) MoonGlyph(elongation, 15.dp, Modifier.padding(top = 2.dp))
-                Text(runs(context, day, p.tithi, tithi = true, appState), style = MaterialTheme.typography.bodyMedium)
+                Text(dayRuns(context, day, p.tithi, tithi = true, english), style = MaterialTheme.typography.bodyMedium)
             }
         }
         GridLine(appState.ui(Ui.STAR_LABEL), labelWidth) {
-            Text(runs(context, day, p.star, tithi = false, appState), style = MaterialTheme.typography.bodyMedium)
+            Text(dayRuns(context, day, p.star, tithi = false, english), style = MaterialTheme.typography.bodyMedium)
         }
         GridLine(appState.ui(Ui.YOGAM_LABEL), labelWidth) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    p.yogam.map { yogamName(it, appState) }
-                        .mapIndexed { i, s -> if (i == 0) s else appState.ui(Ui.CALENDAR_THEN).format(s) }
-                        .joinToString(", "),
+                    dayYogam(p, english),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (p.karinal == true) {
@@ -300,32 +299,37 @@ private fun GridLine(label: String, labelWidth: Dp, content: @Composable () -> U
 }
 
 /** "Shukla Saptami until 9:46 am, then Ashtami". The paksha is named first,
- *  and again only where it changes. */
-private fun runs(context: Context, day: String, runs: List<PanchangamDay.Run>, tithi: Boolean, appState: AppState): String {
-    val english = appState.uiEnglish
+ *  and again only where it changes. Shared with the dawn notification
+ *  (KAN-105), like [dayYogam] and [clock], so both say it the same way. */
+internal fun dayRuns(context: Context, day: String, runs: List<PanchangamDay.Run>, tithi: Boolean, english: Boolean): String {
     val parts = mutableListOf<String>()
     var lastPaksha: String? = null
     for (r in runs) {
         var name = if (tithi) PanchangamNames.tithi(r.n, english) else TamilCalendarNames.star(r.n, english)
         if (tithi && r.p != null && r.p != lastPaksha) {
-            name = "${appState.ui(if (r.p == "s") Ui.PAKSHA_SHUKLA else Ui.PAKSHA_KRISHNA)} $name"
+            name = "${UiText.string(if (r.p == "s") Ui.PAKSHA_SHUKLA else Ui.PAKSHA_KRISHNA, english)} $name"
             lastPaksha = r.p
         }
         r.end?.let(IndianTime::instant)?.let {
-            name += " " + appState.ui(Ui.CAL_UNTIL).format(clock(context, it.toInstant(), IndianTime.zone, day, english))
+            name += " " + UiText.string(Ui.CAL_UNTIL, english).format(clock(context, it.toInstant(), IndianTime.zone, day, english))
         }
-        parts += if (parts.isEmpty()) name else appState.ui(Ui.CALENDAR_THEN).format(name)
+        parts += if (parts.isEmpty()) name else UiText.string(Ui.CALENDAR_THEN, english).format(name)
     }
     return parts.joinToString(", ")
 }
 
-private fun yogamName(y: String, appState: AppState) = appState.ui(
-    when (y) {
-        "siddha" -> Ui.YOGAM_SIDDHA
-        "amirtha" -> Ui.YOGAM_AMIRTHA
-        else -> Ui.YOGAM_MARANA
-    },
-)
+/** "Siddha, then Marana". */
+internal fun dayYogam(p: PanchangamDay, english: Boolean): String = p.yogam.mapIndexed { i, y ->
+    val name = UiText.string(
+        when (y) {
+            "siddha" -> Ui.YOGAM_SIDDHA
+            "amirtha" -> Ui.YOGAM_AMIRTHA
+            else -> Ui.YOGAM_MARANA
+        },
+        english,
+    )
+    if (i == 0) name else UiText.string(Ui.CALENDAR_THEN, english).format(name)
+}.joinToString(", ")
 
 // The day's observances
 

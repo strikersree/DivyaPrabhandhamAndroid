@@ -789,6 +789,35 @@ private fun NotificationsPane(appState: AppState) {
     }
     GroupFooter(appState.ui(Ui.MARGAZHI_REMINDER_FOOTER))
 
+    // The day's panchangam before sunrise (KAN-105): its own switch, on by default.
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = appState.ui(Ui.DAWN_REMINDER),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = appState.dawnNotificationsEnabled,
+                onCheckedChange = { wanted ->
+                    appState.updateDawnNotificationsEnabled(wanted)
+                    ReminderScheduler.reschedule(context, appState)
+                    if (wanted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !NotificationManagerCompat.from(context).areNotificationsEnabled()
+                    ) {
+                        streakPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+            )
+        }
+    }
+    GroupFooter(appState.ui(Ui.DAWN_REMINDER_FOOTER))
+
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(
             modifier = Modifier

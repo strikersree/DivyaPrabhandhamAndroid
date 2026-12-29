@@ -57,7 +57,13 @@ import java.util.Locale
  * Calendar settings choose the sunrise place and which kinds of day are marked.
  */
 @Composable
-fun CalendarScreen(onOpenSubscribe: () -> Unit, modifier: Modifier = Modifier) {
+fun CalendarScreen(
+    onOpenSubscribe: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** A day to show over the Calendar, from the dawn notification (KAN-105). */
+    openDay: String? = null,
+    onDayClosed: () -> Unit = {},
+) {
     val context = LocalContext.current
     var today by remember { mutableStateOf(CalendarStore.todayIso()) }
     // A phone left on the tab past midnight moves on to the new day.
@@ -101,6 +107,15 @@ fun CalendarScreen(onOpenSubscribe: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     if (options) CalendarOptionsSheet(onDismiss = { options = false })
+
+    // Once the data is in, and only for a day it covers: the link can come from outside.
+    // After an update What's New goes first, so the two sheets never stack.
+    val coverage = CalendarStore.coverage
+    if (openDay != null && coverage != null && !LocalAppState.current.whatsNewDue) {
+        val known = runCatching { CalendarStore.iso(CalendarStore.date(openDay)) }.getOrNull()
+            ?.takeIf { it >= coverage.first && it <= coverage.second }
+        if (known != null) CalendarDaySheet(known, onDismiss = onDayClosed) else LaunchedEffect(openDay) { onDayClosed() }
+    }
 }
 
 /** Switch between week and month, open Calendar settings, and open the

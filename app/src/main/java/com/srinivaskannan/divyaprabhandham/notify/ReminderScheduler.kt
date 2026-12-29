@@ -79,6 +79,8 @@ object ReminderScheduler {
         StreakReminder.schedule(context, appState)
         // Margazhi's daily pasuram (KAN-66): its own switch too.
         MargazhiReminder.schedule(context, appState)
+        // The day's panchangam before sunrise (KAN-105): and its own.
+        DawnReminder.schedule(context, appState)
         if (!appState.notificationsEnabled) return
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 

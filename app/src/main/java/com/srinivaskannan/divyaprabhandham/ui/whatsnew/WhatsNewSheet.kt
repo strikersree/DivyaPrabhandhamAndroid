@@ -11,6 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Button
@@ -39,8 +41,7 @@ import kotlinx.coroutines.launch
  *
  * [VERSION] names the content, not the build, so a bug-fix release with the
  * same list does not show it again. Raise it, and rewrite [features], for the
- * next release with something new to tell. Mirrors iOS's WhatsNewView, less
- * the dawn notification, which Android does not have.
+ * next release with something new to tell. Mirrors iOS's WhatsNewView.
  */
 object WhatsNew {
     const val VERSION = "2.1"
@@ -66,6 +67,12 @@ object WhatsNew {
                 "For your town or for Thanjavur, in each day's details. Change the place in Calendar settings.",
         ),
         Feature(
+            Icons.Filled.NotificationsActive,
+            "விடியற்காலை அறிவிப்பு" to "A notification at dawn",
+            "சூரிய உதயத்துக்குச் சுமார் அரை மணி நேரம் முன், அன்றைய பஞ்சாங்கம் அறிவிப்பாக வரும். தொட்டால் அந்த நாள் திறக்கும். அமைப்புகளில் நிறுத்தலாம்." to
+                "About half an hour before sunrise, the day's panchangam arrives as a notification. Tap it to open the day. You can switch it off in Settings.",
+        ),
+        Feature(
             Icons.Filled.AutoStories,
             "வாசிப்புடன் தொடர்" to "Follow your reading",
             "நீங்கள் படிக்கும் பாசுரம், நகர்த்தும்போது ஒளிர்ந்து காட்டப்படும். அமைப்புகளில் நிறுத்தலாம்." to
@@ -78,11 +85,20 @@ object WhatsNew {
                 "About 70 corrections to the pasurams, including Thiruppavai and Thiruvaimozhi. Thank you to everyone who wrote to us.",
         ),
     )
+
+    /** Told only once Play has bundles to sell (KAN-103), since Settings shows
+     *  nothing before then. */
+    val bundles = Feature(
+        Icons.Filled.Layers,
+        "விளம்பரமில்லாத் தொகுப்புகள்" to "Ad-free bundles",
+        "ஒரே வாங்குதலில் இந்தச் செயலியிலும் எங்கள் மற்ற செயலிகளிலும் விளம்பரங்கள் நீங்கும். அமைப்புகளில் காணலாம்." to
+            "One purchase removes the ads here and in our other apps too. Find them in Settings.",
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WhatsNewSheet(onDismiss: () -> Unit) {
+fun WhatsNewSheet(bundlesOnSale: Boolean, onDismiss: () -> Unit) {
     val appState = LocalAppState.current
     val english = appState.uiEnglish
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -104,7 +120,7 @@ fun WhatsNewSheet(onDismiss: () -> Unit) {
                     .padding(top = 8.dp)
                     .semantics { heading() },
             )
-            WhatsNew.features.forEach { feature ->
+            (WhatsNew.features + listOfNotNull(WhatsNew.bundles.takeIf { bundlesOnSale })).forEach { feature ->
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.Top,
