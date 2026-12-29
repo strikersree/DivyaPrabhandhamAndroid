@@ -33,6 +33,15 @@ class SuiteBundleTest {
         assertFalse(SuiteApp.sameBuildKind("com.srinivaskannan.divyadesam", "com.srinivaskannan.divyadesam.debug"))
     }
 
+    @Test fun `every app has its own well-formed signing fingerprints`() {
+        val all = SuiteApp.entries.flatMap { app ->
+            assertEquals(app.name, 3, app.certificates.size)
+            app.certificates
+        }
+        assertEquals(all.size, all.toSet().size)
+        all.forEach { assertTrue(it, Regex("([0-9A-F]{2}:){31}[0-9A-F]{2}").matches(it)) }
+    }
+
     @Test fun `what other apps said survives being written down`() {
         val heard = mapOf(
             SuiteApp.DESIKA_STHOTHRAM to setOf(SuiteBundle.ALL_4, SuiteBundle.ALL_3),

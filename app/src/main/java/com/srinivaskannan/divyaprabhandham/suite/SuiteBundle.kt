@@ -45,23 +45,45 @@ enum class SuiteApp(
      */
     val listPriceInr: Int,
     /**
-     * SHA-256 of the certificate Google Play signs this app with (Play Console,
-     * Play app signing, "App signing key certificate"). Public, not a secret.
-     * Until it is filled in, release builds of the other apps don't believe this one.
+     * SHA-256 of the certificates Google Play signs this app with (Play Console,
+     * Play app signing, "App signing key certificate"): the previous key, which older
+     * Android versions still check, and the classical and post-quantum keys that
+     * replaced it on newer ones. Any one of them will do.
+     * Public, not secret. Never the upload key: Play replaces that signature.
      */
     val certificates: Set<String>,
 ) {
     DIVYA_PRABHANDHAM(
-        "com.srinivaskannan.divyaprabhandham", "திவ்ய பிரபந்தம்", "Divya Prabhandham", 200, emptySet(),
+        "com.srinivaskannan.divyaprabhandham", "திவ்ய பிரபந்தம்", "Divya Prabhandham", 200,
+        setOf(
+            "A0:92:92:97:EB:CC:27:D5:5D:9E:AB:FE:50:6F:72:C3:6C:66:DE:21:C0:98:02:E5:23:6D:29:56:89:69:56:67", // previous
+            "C6:26:5B:92:CD:F2:A0:89:E3:CD:FB:35:AB:15:B5:06:0F:30:23:F6:C7:61:76:21:D3:DE:86:48:53:37:47:E9", // classical
+            "30:FB:3A:75:A6:54:4A:CA:B0:AB:60:4A:2D:95:00:06:EA:6D:B3:39:56:02:14:EC:62:91:9C:9B:1A:25:68:4D", // post-quantum
+        ),
     ),
     DESIKA_STHOTHRAM(
-        "com.srinivaskannan.desikasthothram", "தேசிக ஸ்தோத்திரம்", "Desika Sthothram", 400, emptySet(),
+        "com.srinivaskannan.desikasthothram", "தேசிக ஸ்தோத்திரம்", "Desika Sthothram", 400,
+        setOf(
+            "1D:9B:30:2F:B4:93:59:62:3D:FE:CB:BE:D7:D3:D7:83:8A:A0:48:CA:9F:75:41:9D:3C:30:82:D0:B0:55:4A:E4", // previous
+            "FD:02:AC:B1:DF:C6:ED:E0:46:9B:1C:47:CA:7A:C0:26:16:0C:CE:DB:1B:4D:CE:F1:B5:C9:1C:BA:16:B0:C9:92", // classical
+            "4C:E4:14:96:BC:36:71:61:D0:74:EE:B7:BD:A9:3A:3C:69:E7:17:C9:A8:72:61:A8:B6:E1:33:F9:45:0C:87:2C", // post-quantum
+        ),
     ),
     DIVYA_DESAMS(
-        "com.srinivaskannan.divyadesam", "திவ்ய தேசங்கள்", "Divya Desams", 600, emptySet(),
+        "com.srinivaskannan.divyadesam", "திவ்ய தேசங்கள்", "Divya Desams", 600,
+        setOf(
+            "6C:B7:23:AE:81:D5:BD:54:AF:EB:7B:AC:75:C0:B1:22:DD:A1:B6:38:EB:6F:D1:4D:6B:3C:87:D2:C5:9F:F1:29", // previous
+            "91:2B:6C:32:69:E0:C7:EA:28:25:C4:76:DD:14:E2:1F:06:5B:77:21:C0:3F:05:B2:14:80:BF:46:FD:83:E5:E2", // classical
+            "A5:ED:DE:E4:90:F7:D9:F9:F4:10:34:C8:1C:03:22:49:98:23:C0:63:B8:F2:E0:EE:98:46:C9:95:77:A3:61:85", // post-quantum
+        ),
     ),
     PANNIRU_THIRUMURAI(
-        "com.srinivaskannan.panniruthirumurai", "பன்னிரு திருமுறை", "Panniru Thirumurai", 400, emptySet(),
+        "com.srinivaskannan.panniruthirumurai", "பன்னிரு திருமுறை", "Panniru Thirumurai", 400,
+        setOf(
+            "6A:B4:B0:87:D2:2D:CD:0E:76:A5:74:21:7C:06:E0:E8:F7:CD:5C:0A:07:F2:AD:85:BA:7F:55:F9:2F:B6:4D:BF", // previous
+            "BB:5F:00:6D:55:94:3A:D0:FD:61:31:47:59:E8:16:F5:BD:A0:35:CB:C4:A6:2C:84:2E:CD:00:37:70:32:BF:08", // classical
+            "E4:CF:63:8C:6B:DE:D1:A5:8C:99:C0:EE:B3:C3:77:0B:54:1F:E8:D9:65:01:8E:30:7E:47:93:BD:3E:C0:82:B3", // post-quantum
+        ),
     );
 
     fun name(tamil: Boolean): String = if (tamil) tamilName else englishName
