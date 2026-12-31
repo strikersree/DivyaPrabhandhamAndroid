@@ -20,6 +20,12 @@ object AdConfig {
      */
     const val APPLICATION_ID = "ca-app-pub-1293877078722383~2192761443"
 
+    /** The full-screen ad on the way into the Calendar (see [CalendarAd]):
+     *  Google's test interstitial in debug builds, the real unit in release. */
+    val calendarInterstitialId: String
+        get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/1033173712"
+        else "ca-app-pub-1293877078722383/8431040118"
+
     /**
      * Ad unit ids, one per placement. **These are Google's official test
      * ids.** Running real ids in development inflates impressions against

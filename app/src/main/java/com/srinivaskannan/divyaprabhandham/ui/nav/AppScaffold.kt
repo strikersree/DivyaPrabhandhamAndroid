@@ -1,5 +1,6 @@
 package com.srinivaskannan.divyaprabhandham.ui.nav
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -31,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.srinivaskannan.divyaprabhandham.ads.CalendarAd
 import com.srinivaskannan.divyaprabhandham.billing.TipJar
 import com.srinivaskannan.divyaprabhandham.data.Division
 import com.srinivaskannan.divyaprabhandham.media.AmazonRemote
@@ -118,6 +121,15 @@ private fun NavigationShell(
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
+
+    // Has the Calendar's full-screen ad loaded ahead when the next visit is
+    // due one; on every return, because a loaded ad expires within the hour.
+    val activity = LocalActivity.current
+    val remote = LocalAmazonRemote.current
+    LifecycleResumeEffect(appState) {
+        activity?.let { CalendarAd.prepare(it, appState) }
+        onPauseOrDispose {}
+    }
 
     val openSection: (String, String?) -> Unit = { sectionId, stanzaKey ->
         navController.navigate(Routes.reader(sectionId, stanzaKey))
@@ -211,7 +223,20 @@ private fun NavigationShell(
                 val selected = ownerRoute == destination.route
                 item(
                     selected = selected,
-                    onClick = { navController.switchTopLevel(destination) },
+                    onClick = {
+                        val opensCalendar = destination == TopLevel.CALENDAR && !selected
+                        val isReading = currentRoute == Routes.COLLECTION_READ ||
+                            currentRoute?.startsWith("reader/") == true ||
+                            currentRoute?.startsWith("desam/") == true
+                        navController.switchTopLevel(destination)
+                        if (opensCalendar) {
+                            CalendarAd.calendarOpened(
+                                activity,
+                                appState,
+                                isBusy = isReading || remote.now?.isPlaying == true,
+                            )
+                        }
+                    },
                     icon = {
                         Icon(
                             imageVector = if (selected) destination.selectedIcon

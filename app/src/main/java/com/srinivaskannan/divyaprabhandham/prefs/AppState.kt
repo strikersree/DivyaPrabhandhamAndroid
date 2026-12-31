@@ -253,6 +253,11 @@ class AppState private constructor(
     var lastAdFreeOffer: Long? by mutableStateOf(snapshot.lastAdFreeOffer)
         private set
 
+    /** Taps on the Calendar tab since its last full-screen ad (see
+     *  [com.srinivaskannan.divyaprabhandham.ads.CalendarAd]). Device-local. */
+    var calendarVisits: Int by mutableStateOf(snapshot.calendarVisits)
+        private set
+
     var tipPromptSilenced: Boolean by mutableStateOf(snapshot.tipPromptSilenced)
         internal set
 
@@ -736,6 +741,15 @@ class AppState private constructor(
         persist { it[Keys.LAST_AD_FREE_OFFER] = now }
     }
 
+    fun noteCalendarVisit() = saveCalendarVisits(calendarVisits + 1)
+
+    fun resetCalendarVisits() = saveCalendarVisits(0)
+
+    private fun saveCalendarVisits(visits: Int) {
+        calendarVisits = visits
+        persist { it[Keys.CALENDAR_VISITS] = visits }
+    }
+
     fun noteLaunch() {
         val next = launchCount + 1
         launchCount = next
@@ -838,6 +852,7 @@ class AppState private constructor(
         val onboardingComplete: Boolean,
         val appIconKey: String,
         val launchCount: Int,
+        val calendarVisits: Int,
         val changedAt: Long,
     )
 
@@ -877,6 +892,7 @@ class AppState private constructor(
         val APP_ICON = stringPreferencesKey("dp.appIcon")
         val UI_LANG = stringPreferencesKey("dp.uiLanguage")
         val LAUNCH_COUNT = intPreferencesKey("dp.launchCount")
+        val CALENDAR_VISITS = intPreferencesKey("dp.calendarVisits")
         val CHANGED_AT = longPreferencesKey("dp.changedAt")
     }
 
@@ -984,6 +1000,7 @@ class AppState private constructor(
                 onboardingComplete = prefs[Keys.ONBOARDING] ?: false,
                 appIconKey = prefs[Keys.APP_ICON] ?: "vadakalai",
                 launchCount = prefs[Keys.LAUNCH_COUNT] ?: 0,
+                calendarVisits = prefs[Keys.CALENDAR_VISITS] ?: 0,
                 changedAt = prefs[Keys.CHANGED_AT] ?: 0L,
             )
             // Settle the reader-theme fallback once, so a theme written
